@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Grinchmas • Privado Nathana & Jorel</title>
+  <link rel="icon" type="image/png" href="casal-icon.png" />
+  <link rel="apple-touch-icon" href="casal-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --grinch: #76c119;
+      --grinch-dark: #4f8c08;
+      --grinch-soft: #eefad9;
+      --red: #d62828;
+      --red-dark: #9e1616;
+      --snow: #fbfdf7;
+      --ink: #1e2618;
+      --gold: #f4b400;
+      --card: #ffffff;
+      --shadow: 0 4px 0 #1e2618;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(214,40,40,0.14), transparent 28%),
+        radial-gradient(circle at 88% 8%, rgba(118,193,25,0.18), transparent 25%),
+        var(--snow);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* Ecrã de bloqueio com senha */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .lock-box {
+      background: #fff;
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      padding: 24px 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 8px 0 var(--ink);
+    }
+    .lock-box h2 {
+      font-family: 'Fredoka', sans-serif;
+      color: var(--red-dark);
+      margin-bottom: 6px;
+    }
+    .lock-box p {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #4a5543;
+      margin-bottom: 14px;
+    }
+    #lockError {
+      color: var(--red);
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 65%, #e64949 100%);
+      border-bottom: 4px solid var(--ink);
+      padding: 18px 16px 16px;
+      text-align: center;
+    }
+
+    .lights {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 8px;
+    }
+    .bulb {
+      width: 12px; height: 16px; border-radius: 50% 50% 45% 45%;
+      border: 2px solid var(--ink);
+      box-shadow: 0 0 8px rgba(255,255,255,0.7);
+    }
+    .bulb.r { background: #ff3b3b; }
+    .bulb.g { background: #a8ff3e; }
+    .bulb.y { background: #ffd43b; }
+
+    h1.logo {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.9rem, 5vw, 2.6rem);
+      color: #eaffb8;
+      text-shadow: 2px 2px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 3px 4px 0 var(--ink);
+      letter-spacing: 0.5px;
+      line-height: 1.05;
+    }
+    h1.logo span { color: var(--gold); }
+
+    .subtitle {
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: var(--ink);
+      color: #fff;
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+
+    .sync-status {
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-top: 6px;
+      color: #fff;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      font-family: 'Fredoka', sans-serif;
+      white-space: nowrap;
+      border: 3px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn.active { background: var(--grinch); }
+
+    .card {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .stat-box {
+      background: var(--grinch-soft);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-box.red { background: #ffeaea; }
+    .stat-num {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      color: var(--red-dark);
+      line-height: 1;
+    }
+    .stat-label { font-size: 0.85rem; font-weight: 800; margin-top: 4px; }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input:not([type="checkbox"]), select {
+      font-family: 'Nunito', sans-serif;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: #fff;
+      flex: 1;
+      min-width: 140px;
+      width: 100%;
+    }
+
+    input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      flex: 0 0 22px;
+      accent-color: var(--grinch-dark);
+      cursor: pointer;
+    }
+
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      background: var(--grinch);
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn.red { background: var(--red); color: #fff; }
+    .btn.light { background: #fff; }
+    .btn.blue { background: #e8f0fe; color: #174ea6; }
+    .btn.small { padding: 5px 9px; font-size: 0.8rem; box-shadow: 0 2px 0 var(--ink); }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+    .list-item.done { background: var(--grinch-soft); opacity: 0.8; }
+    .list-item.done .item-title { text-decoration: line-through; }
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 200px;
+    }
+    .item-title { font-weight: 800; font-size: 0.98rem; }
+    .item-meta { font-size: 0.8rem; color: #4a5543; font-weight: 700; margin-top: 2px; }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--gold);
+      margin-right: 4px;
+    }
+    .badge.ok { background: var(--grinch); }
+    .badge.wrap { background: #d0bfff; }
+    .badge.warn { background: #ff9f9f; }
+
+    .person-pills {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .pill {
+      font-family: 'Fredoka', sans-serif;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .pill.active { background: var(--red); color: #fff; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(30,38,24,0.62);
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 0 var(--ink);
+      text-align: center;
+    }
+    .modal h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      color: var(--grinch-dark);
+      margin-bottom: 8px;
+    }
+    .modal p { font-weight: 700; margin-bottom: 14px; font-size: 0.95rem; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+    @media (max-width: 600px) {
+      body { padding-bottom: 40px; }
+      header { padding: 14px 12px 12px; }
+      .container { padding: 12px 10px; }
+      .card { padding: 14px 12px; border-radius: 14px; margin-bottom: 12px; }
+      .card h2 { font-size: 1.15rem; }
+      .tabs { gap: 6px; margin-bottom: 12px; }
+      .tab-btn { padding: 8px 12px; font-size: 0.88rem; border-radius: 12px; }
+      .countdown-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .stat-box { padding: 10px 8px; }
+      .stat-num { font-size: 1.65rem; }
+      .stat-label { font-size: 0.78rem; }
+      .form-row { flex-direction: column; gap: 8px; }
+      .form-row .btn { width: 100%; justify-content: center; }
+      .list-item { padding: 10px; gap: 8px; align-items: flex-start; }
+      .item-left { min-width: 0; width: 100%; align-items: flex-start; }
+      .item-actions { width: 100%; justify-content: flex-end; }
+      .modal { padding: 16px 14px; border-radius: 16px; max-height: 90vh; }
+      .modal-actions .btn { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Ecrã de bloqueio com senha -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <h2>🔒 Área Privada</h2>
+    <p>Escreve a senha do casal para entrar:</p>
+    <input type="password" id="lockInput" placeholder="Senha..." onkeydown="if(event.key==='Enter') checkPin()" />
+    <button class="btn" style="width:100%; justify-content:center; margin-top:10px;" onclick="checkPin()">Entrar</button>
+    <div id="lockError"></div>
+  </div>
+</div>
+
+<header>
+  <div class="lights">
+    <div class="bulb r"></div><div class="bulb g"></div><div class="bulb y"></div>
+    <div class="bulb r"></div><div class="bulb g"></div><div class="bulb y"></div>
+  </div>
+  <h1 class="logo">Merry <span>Grinchmas</span></h1>
+  <div class="subtitle">🔒 Área Privada • Nathana & Jorel</div>
+  <div class="sync-status" id="syncStatus">☁️ A ligar ao Firebase...</div>
+</header>
+
+<div class="container">
+  <div class="tabs" id="tabsBar"></div>
+  <div id="contentArea"></div>
+</div>
+
+<!-- Painel de Confirmação ao Guardar -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <h3>🎁 Alteração Guardada!</h3>
+    <p id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button class="btn light" onclick="undoLast()">↩️ Desfazer</button>
+      <button class="btn" onclick="closeModal('confirmModal')">OK, fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Edição -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3>✏️ Editar Item</h3>
+    <div style="display:flex; flex-direction:column; gap:10px; text-align:left; margin:12px 0;">
+      <input type="text" id="editTitle" placeholder="Nome / Destinatário" />
+      <input type="text" id="editNotes" placeholder="Notas / Ideia / Onde está guardada" />
+      <select id="editOwner"></select>
+      <input type="date" id="editDate" style="display:none;" />
+      <select id="editStatus"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn light" onclick="closeModal('editModal')">Cancelar</button>
+      <button class="btn" onclick="saveEdit()">Guardar Alteração</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- SENHA DE ACESSO ---
+  const SENHA_CASAL = '2412'; // <-- Troca aqui pela senha que tu e o Jorel quiserem!
+
+  if (sessionStorage.getItem('casal_unlocked') === 'true') {
+    document.getElementById('lockScreen').style.display = 'none';
+  }
+
+  function checkPin() {
+    const val = document.getElementById('lockInput').value;
+    if (val === SENHA_CASAL) {
+      sessionStorage.setItem('casal_unlocked', 'true');
+      document.getElementById('lockScreen').style.display = 'none';
+    } else {
+      document.getElementById('lockError').textContent = 'Senha incorreta! Tenta novamente.';
+      document.getElementById('lockInput').value = '';
+    }
+  }
+
+  // --- DADOS E FIREBASE ---
+  const STORAGE_KEY = 'grinchmas_casal_v1';
+  const DB_URL = 'https://natal-grinch-default-rtdb.europe-west1.firebasedatabase.app/casal.json';
+
+  const OWNERS = ['Ambos', 'Nathana', 'Jorel'];
+
+  const defaultData = {
+    prendas: [
+      { id: 301, title: 'Prenda para Isis', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
+      { id: 302, title: 'Prenda para o Lian', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
+      { id: 303, title: 'Prenda para o Juliano', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
+      { id: 304, title: 'Prenda para Cris', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
+      { id: 305, title: 'Prenda para prima do Juliano', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
+      { id: 306, title: 'Prenda para primo do Juliano', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
+      { id: 307, title: 'Prenda para bebé', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
+      { id: 308, title: 'Prenda para Arthur', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
+      { id: 309, title: 'Prenda para Heitor', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
+      { id: 310, title: 'Prenda para Jorel', owner: 'Nathana', notes: '', status: 'Ideia', done: false }
+    ],
+    malas: {
+      'Nathana': [
+        { id: 401, title: 'Roupa da Ceia e pijama', done: false }
+      ],
+      'Jorel': [
+        { id: 402, title: 'Roupa da Ceia e carregadores', done: false }
+      ],
+      'Isis': [
+        { id: 403, title: 'Roupa da Ceia e escova', done: false }
+      ],
+      'Lian': [
+        { id: 404, title: 'Roupa da Ceia + muda extra', done: false }
+      ],
+      'Geral': [
+        { id: 405, title: 'Prendas embrulhadas no saco/mala', done: false }
+      ]
+    },
+    checklist: [
+      { id: 501, title: 'Embrulhar todas as prendas e colocar etiquetas', owner: 'Ambos', status: 'Pendente', done: false },
+      { id: 502, title: 'Carregar malas e prendas no carro', owner: 'Jorel', status: 'Pendente', done: false },
+      { id: 503, title: 'Confirmar comida e água do cão antes de sair', owner: 'Nathana', status: 'Pendente', done: false },
+      { id: 504, title: 'Desligar luzes/aquecedores e trancar casa', owner: 'Ambos', status: 'Pendente', done: false }
+    ],
+    lembretes: [
+      { id: 601, title: 'Fechar compras das prendas em falta', date: '2026-12-21', status: 'Urgente', done: false },
+      { id: 602, title: 'Embrulhar prendas e preparar malas', date: '2026-12-23', status: 'Pendente', done: false },
+      { id: 603, title: 'Conferir checklist final antes da Ceia', date: '2026-12-24', status: 'Pendente', done: false }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
+  let lastSnapshot = null;
+  let currentTab = 'painel';
+  let selectedMala = Object.keys(state.malas)[0] || 'Geral';
+  let editingRef = null;
+
+  function setSyncStatus(text) {
+    const el = document.getElementById('syncStatus');
+    if (el) el.textContent = text;
+  }
+
+  async function loadFromFirebase() {
+    try {
+      const res = await fetch(DB_URL);
+      const data = await res.json();
+      if (data) {
+        state = data;
+        if (!state.malas) state.malas = structuredClone(defaultData.malas);
+        if (!state.prendas) state.prendas = [];
+        if (!state.checklist) state.checklist = [];
+        if (!state.lembretes) state.lembretes = [];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        setSyncStatus('☁️ Sincronizado em tempo real');
+        render();
+      } else {
+        await pushToFirebase();
+      }
+    } catch (err) {
+      setSyncStatus('⚠️ Sem ligação — a usar cópia local');
+    }
+  }
+
+  async function pushToFirebase() {
+    try {
+      await fetch(DB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state)
+      });
+      const hora = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      setSyncStatus(`☁️ Sincronizado às ${hora}`);
+    } catch (err) {
+      setSyncStatus('⚠️ Erro ao sincronizar — guardado localmente');
+    }
+  }
+
+  function saveState(msg) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    pushToFirebase();
+    const hora = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('confirmMessage').textContent = `${msg} (guardado às ${hora})`;
+    document.getElementById('confirmModal').classList.add('open');
+    render();
+  }
+
+  function snapshot() { lastSnapshot = JSON.stringify(state); }
+
+  function undoLast() {
+    if (!lastSnapshot) return;
+    state = JSON.parse(lastSnapshot);
+    lastSnapshot = null;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    pushToFirebase();
+    closeModal('confirmModal');
+    render();
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function daysUntil(month, day) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let target = new Date(today.getFullYear(), month - 1, day);
+    target.setHours(0, 0, 0, 0);
+    if (today > target) target = new Date(today.getFullYear() + 1, month - 1, day);
+    return Math.round((target - today) / (1000 * 60 * 60 * 24));
+  }
+
+  function formatDatePT(dateStr) {
+    if (!dateStr) return 'Sem data';
+    const [y, m, d] = dateStr.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function buildGoogleCalendarUrl(title, dateStr) {
+    const cleanDate = (dateStr || '2026-12-24').replace(/-/g, '');
+    const d = new Date(dateStr ? dateStr + 'T12:00:00' : '2026-12-24T12:00:00');
+    d.setDate(d.getDate() + 1);
+    const nextDate = d.toISOString().slice(0, 10).replace(/-/g, '');
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: `Natal (Casal): ${title}`,
+      details: 'Lembrete privado de Natal — Nathana & Jorel.',
+      dates: `${cleanDate}/${nextDate}`
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
+  function getTabs() {
+    return [
+      { id: 'painel', label: '🏠 Painel' },
+      { id: 'prendas', label: '🎁 Prendas' },
+      { id: 'malas', label: '🧳 Malas' },
+      { id: 'checklist', label: '✅ Checklist' },
+      { id: 'lembretes', label: '⏰ Lembretes' }
+    ];
+  }
+
+  function render() {
+    document.getElementById('tabsBar').innerHTML = getTabs().map(t =>
+      `<button class="tab-btn ${currentTab === t.id ? 'active' : ''}" onclick="currentTab='${t.id}'; render();">${t.label}</button>`
+    ).join('');
+
+    const area = document.getElementById('contentArea');
+    if (currentTab === 'painel') area.innerHTML = renderPainel();
+    else if (currentTab === 'prendas') area.innerHTML = renderPrendas();
+    else if (currentTab === 'malas') area.innerHTML = renderMalas();
+    else if (currentTab === 'checklist') area.innerHTML = renderChecklist();
+    else if (currentTab === 'lembretes') area.innerHTML = renderLembretes();
+  }
+
+  function renderPainel() {
+    const dias24 = daysUntil(12, 24);
+    const dias25 = daysUntil(12, 25);
+    const compradas = state.prendas.filter(p => p.status === 'Comprado' || p.status === 'Embrulhado' || p.done).length;
+    const hoje = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    return `
+      <div class="card">
+        <h2>🎄 Contagem Privada (Nathana & Jorel)</h2>
+        <p style="font-weight:700; font-size:0.88rem; margin-bottom:10px; color:#4a5543;">Hoje é ${hoje} — contagem atualizada automaticamente pelo calendário.</p>
+        <div class="countdown-grid">
+          <div class="stat-box red"><div class="stat-num">${dias24}</div><div class="stat-label">Dias para a Véspera</div></div>
+          <div class="stat-box"><div class="stat-num">${dias25}</div><div class="stat-label">Dias para o Natal</div></div>
+          <div class="stat-box red"><div class="stat-num">${compradas}/${state.prendas.length}</div><div class="stat-label">Prendas Prontas</div></div>
+          <div class="stat-box"><div class="stat-num">${state.checklist.filter(c => c.done).length}/${state.checklist.length}</div><div class="stat-label">Checklist Concluída</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⏰ Lembretes Prioritários</h2>
+        ${state.lembretes.map(item => `
+          <div class="list-item ${item.done ? 'done' : ''}">
+            <div class="item-left">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('lembretes', ${item.id})">
+              <div>
+                <div class="item-title">${item.title}</div>
+                <div class="item-meta">
+                  <span class="badge warn">${formatDatePT(item.date)}</span>
+                  <span class="badge">${item.status}</span>
+                </div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <a class="btn blue small" href="${buildGoogleCalendarUrl(item.title, item.date)}" target="_blank" rel="noopener">📅 Google Calendar</a>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderPrendas() {
+    return `
+      <div class="card">
+        <h2>🎁 Lista de Prendas (${state.prendas.length})</h2>
+        <div class="form-row">
+          <input type="text" id="newTitle" placeholder="Destinatário (ex: Prenda para...)" />
+          <input type="text" id="newNotes" placeholder="Ideia / onde está guardada" />
+          <select id="newOwner">
+            ${OWNERS.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>
+          <button class="btn" onclick="addPrenda()">+ Adicionar</button>
+        </div>
+        ${state.prendas.map(item => {
+          const badgeClass = item.status === 'Embrulhado' ? 'wrap' : (item.status === 'Comprado' ? 'ok' : '');
+          return `
+          <div class="list-item ${item.done ? 'done' : ''}">
+            <div class="item-left">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('prendas', ${item.id})">
+              <div>
+                <div class="item-title">${item.title}</div>
+                <div class="item-meta">
+                  <span class="badge ${badgeClass}">${item.status}</span>
+                  Resp.: <strong>${item.owner || 'Ambos'}</strong>
+                  ${item.notes ? `<br>📝 ${item.notes}` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn light small" onclick="openEdit('prendas', ${item.id})">✏️</button>
+              <button class="btn red small" onclick="deleteItem('prendas', ${item.id})">🗑️</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderMalas() {
+    const names = Object.keys(state.malas);
+    if (!names.includes(selectedMala)) selectedMala = names[0] || '';
+    const items = state.malas[selectedMala] || [];
+
+    return `
+      <div class="card">
+        <h2>🧳 Malas por Pessoa</h2>
+        <div class="form-row">
+          <input type="text" id="newMalaName" placeholder="Nova mala / pessoa..." />
+          <button class="btn" onclick="addMalaPerson()">+ Criar Mala</button>
+        </div>
+        <div class="person-pills">
+          ${names.map(n => `<button class="pill ${n === selectedMala ? 'active' : ''}" onclick="selectedMala='${n.replace(/'/g, "\\'")}'; render();">${n}</button>`).join('')}
+        </div>
+        <div class="form-row">
+          <input type="text" id="newMalaItem" placeholder="Adicionar item na mala de ${selectedMala}..." onkeydown="if(event.key==='Enter') addMalaItem()" />
+          <button class="btn" onclick="addMalaItem()">+ Guardar</button>
+        </div>
+        ${items.length === 0
+          ? `<p style="font-weight:700; color:#555;">Ainda sem itens na mala de ${selectedMala}.</p>`
+          : items.map(item => `
+            <div class="list-item ${item.done ? 'done' : ''}">
+              <div class="item-left">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleMalaItem(${item.id})">
+                <div class="item-title">${item.title}</div>
+              </div>
+              <button class="btn red small" onclick="deleteMalaItem(${item.id})">🗑️</button>
+            </div>
+          `).join('')
+        }
+      </div>
+    `;
+  }
+
+  function renderChecklist() {
+    return `
+      <div class="card">
+        <h2>✅ Checklist Final (Véspera & Saída)</h2>
+        <div class="form-row">
+          <input type="text" id="newTitle" placeholder="Tarefa (ex: Levar carregador, verificar gás...)" />
+          <select id="newOwner">
+            ${OWNERS.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>
+          <button class="btn" onclick="addChecklist()">+ Adicionar</button>
+        </div>
+        ${state.checklist.map(item => `
+          <div class="list-item ${item.done ? 'done' : ''}">
+            <div class="item-left">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('checklist', ${item.id})">
+              <div>
+                <div class="item-title">${item.title}</div>
+                <div class="item-meta">Resp.: <strong>${item.owner || 'Ambos'}</strong></div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn light small" onclick="openEdit('checklist', ${item.id})">✏️</button>
+              <button class="btn red small" onclick="deleteItem('checklist', ${item.id})">🗑️</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderLembretes() {
+    return `
+      <div class="card">
+        <h2>⏰ Lembretes Privados</h2>
+        <div class="form-row">
+          <input type="text" id="newTitle" placeholder="O que lembrar..." />
+          <input type="date" id="newDate" value="2026-12-23" />
+          <button class="btn" onclick="addLembrete()">+ Adicionar</button>
+        </div>
+        ${state.lembretes.map(item => `
+          <div class="list-item ${item.done ? 'done' : ''}">
+            <div class="item-left">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('lembretes', ${item.id})">
+              <div>
+                <div class="item-title">${item.title}</div>
+                <div class="item-meta">
+                  <span class="badge warn">${formatDatePT(item.date)}</span>
+                  <span class="badge ${item.status === 'Concluído' ? 'ok' : ''}">${item.status}</span>
+                </div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <a class="btn blue small" href="${buildGoogleCalendarUrl(item.title, item.date)}" target="_blank" rel="noopener">📅 Google Calendar</a>
+              <button class="btn light small" onclick="openEdit('lembretes', ${item.id})">✏️</button>
+              <button class="btn red small" onclick="deleteItem('lembretes', ${item.id})">🗑️</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function addPrenda() {
+    const title = document.getElementById('newTitle').value.trim();
+    const notes = document.getElementById('newNotes').value.trim();
+    const owner = document.getElementById('newOwner').value;
+    if (!title) return;
+    snapshot();
+    state.prendas.push({ id: Date.now(), title, owner, notes, status: 'Ideia', done: false });
+    saveState(`Prenda "${title}" adicionada.`);
+  }
+
+  function addMalaPerson() {
+    const name = document.getElementById('newMalaName').value.trim();
+    if (!name || state.malas[name]) return;
+    snapshot();
+    state.malas[name] = [];
+    selectedMala = name;
+    saveState(`Mala de "${name}" criada.`);
+  }
+
+  function addMalaItem() {
+    const title = document.getElementById('newMalaItem').value.trim();
+    if (!title || !selectedMala) return;
+    snapshot();
+    state.malas[selectedMala].push({ id: Date.now(), title, done: false });
+    saveState(`"${title}" adicionado à mala de ${selectedMala}.`);
+  }
+
+  function toggleMalaItem(id) {
+    snapshot();
+    const item = state.malas[selectedMala].find(i => i.id === id);
+    item.done = !item.done;
+    saveState(`Item "${item.title}" atualizado na mala de ${selectedMala}.`);
+  }
+
+  function deleteMalaItem(id) {
+    snapshot();
+    state.malas[selectedMala] = state.malas[selectedMala].filter(i => i.id !== id);
+    saveState(`Item removido da mala de ${selectedMala}.`);
+  }
+
+  function addChecklist() {
+    const title = document.getElementById('newTitle').value.trim();
+    const owner = document.getElementById('newOwner').value;
+    if (!title) return;
+    snapshot();
+    state.checklist.push({ id: Date.now(), title, owner, status: 'Pendente', done: false });
+    saveState(`Tarefa "${title}" adicionada à Checklist.`);
+  }
+
+  function addLembrete() {
+    const title = document.getElementById('newTitle').value.trim();
+    const date = document.getElementById('newDate').value || '2026-12-24';
+    if (!title) return;
+    snapshot();
+    state.lembretes.push({ id: Date.now(), title, date, status: 'Pendente', done: false });
+    saveState(`Lembrete "${title}" adicionado para ${formatDatePT(date)}.`);
+  }
+
+  function toggleDone(tab, id) {
+    snapshot();
+    const item = state[tab].find(i => i.id === id);
+    item.done = !item.done;
+    saveState(`"${item.title}" marcado como ${item.done ? 'concluído' : 'pendente'}.`);
+  }
+
+  function deleteItem(tab, id) {
+    if (!confirm('Tens a certeza que queres apagar este item?')) return;
+    snapshot();
+    const item = state[tab].find(i => i.id === id);
+    state[tab] = state[tab].filter(i => i.id !== id);
+    saveState(`Removido "${item.title}".`);
+  }
+
+  function openEdit(tab, id) {
+    const item = state[tab].find(i => i.id === id);
+    editingRef = { tab, id };
+    document.getElementById('editTitle').value = item.title;
+
+    const notesEl = document.getElementById('editNotes');
+    const ownerEl = document.getElementById('editOwner');
+    const dateEl = document.getElementById('editDate');
+
+    notesEl.style.display = tab === 'prendas' ? 'block' : 'none';
+    ownerEl.style.display = tab === 'lembretes' ? 'none' : 'block';
+    dateEl.style.display = tab === 'lembretes' ? 'block' : 'none';
+
+    notesEl.value = item.notes || '';
+    ownerEl.innerHTML = OWNERS.map(o => `<option value="${o}" ${o === (item.owner || 'Ambos') ? 'selected' : ''}>${o}</option>`).join('');
+    if (tab === 'lembretes') dateEl.value = item.date || '2026-12-24';
+
+    const opts = tab === 'prendas'
+      ? ['Ideia', 'Comprado', 'Embrulhado']
+      : tab === 'lembretes'
+        ? ['Urgente', 'Pendente', 'Concluído']
+        : ['Pendente', 'Concluído'];
+    document.getElementById('editStatus').innerHTML = opts.map(o => `<option ${o === item.status ? 'selected' : ''}>${o}</option>`).join('');
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function saveEdit() {
+    if (!editingRef) return;
+    snapshot();
+    const item = state[editingRef.tab].find(i => i.id === editingRef.id);
+    item.title = document.getElementById('editTitle').value.trim() || item.title;
+    if (editingRef.tab === 'prendas') item.notes = document.getElementById('editNotes').value.trim();
+    if (editingRef.tab !== 'lembretes') item.owner = document.getElementById('editOwner').value;
+    if (editingRef.tab === 'lembretes') item.date = document.getElementById('editDate').value;
+    item.status = document.getElementById('editStatus').value;
+    closeModal('editModal');
+    saveState(`"${item.title}" atualizado.`);
+  }
+
+  render();
+  loadFromFirebase();
+  setInterval(loadFromFirebase, 15000);
+</script>
+</body>
+</html>
