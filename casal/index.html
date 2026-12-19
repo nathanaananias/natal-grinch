@@ -209,12 +209,12 @@
       font-family: 'Nunito', sans-serif;
       border: 2.5px solid var(--ink);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 1rem;
+      padding: 9px 11px;
+      font-size: 0.96rem;
       font-weight: 700;
       background: #fff;
       flex: 1;
-      min-width: 140px;
+      min-width: 130px;
       width: 100%;
     }
 
@@ -247,6 +247,52 @@
     .btn.blue { background: #e8f0fe; color: #174ea6; }
     .btn.small { padding: 5px 9px; font-size: 0.8rem; box-shadow: 0 2px 0 var(--ink); }
 
+    .person-gift-card {
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fcfef9;
+    }
+    .person-gift-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 2px dashed #c8d6b8;
+    }
+    .person-gift-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .idea-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+    .idea-row.descartado {
+      opacity: 0.58;
+      background: #f2f2f2;
+    }
+    .idea-row.descartado .item-title { text-decoration: line-through; }
+    .idea-row.embrulhado { background: #f3ecff; }
+    .idea-row.comprado { background: var(--grinch-soft); }
+
     .list-item {
       display: flex;
       align-items: center;
@@ -259,18 +305,27 @@
       background: #fff;
       flex-wrap: wrap;
     }
-    .list-item.done { background: var(--grinch-soft); opacity: 0.8; }
+    .list-item.done { background: var(--grinch-soft); opacity: 0.85; }
     .list-item.done .item-title { text-decoration: line-through; }
     .item-left {
       display: flex;
       align-items: center;
       gap: 10px;
       flex: 1;
-      min-width: 200px;
+      min-width: 180px;
     }
-    .item-title { font-weight: 800; font-size: 0.98rem; }
-    .item-meta { font-size: 0.8rem; color: #4a5543; font-weight: 700; margin-top: 2px; }
-    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .item-title { font-weight: 800; font-size: 0.96rem; }
+    .item-meta { font-size: 0.78rem; color: #4a5543; font-weight: 700; margin-top: 2px; }
+    .item-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .status-select {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      min-width: 122px !important;
+      padding: 5px 8px !important;
+      font-size: 0.82rem !important;
+      border-width: 2px !important;
+    }
 
     .badge {
       display: inline-block;
@@ -285,6 +340,7 @@
     .badge.ok { background: var(--grinch); }
     .badge.wrap { background: #d0bfff; }
     .badge.warn { background: #ff9f9f; }
+    .badge.drop { background: #e0e0e0; color: #555; }
 
     .person-pills {
       display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
@@ -299,6 +355,17 @@
       font-size: 0.88rem;
     }
     .pill.active { background: var(--red); color: #fff; }
+
+    .checklist-section-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px dashed #c8d6b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
     .modal-backdrop {
       position: fixed; inset: 0;
@@ -344,7 +411,7 @@
       .stat-label { font-size: 0.78rem; }
       .form-row { flex-direction: column; gap: 8px; }
       .form-row .btn { width: 100%; justify-content: center; }
-      .list-item { padding: 10px; gap: 8px; align-items: flex-start; }
+      .list-item, .idea-row { padding: 10px; gap: 8px; align-items: flex-start; }
       .item-left { min-width: 0; width: 100%; align-items: flex-start; }
       .item-actions { width: 100%; justify-content: flex-end; }
       .modal { padding: 16px 14px; border-radius: 16px; max-height: 90vh; }
@@ -397,9 +464,9 @@
   <div class="modal">
     <h3>✏️ Editar Item</h3>
     <div style="display:flex; flex-direction:column; gap:10px; text-align:left; margin:12px 0;">
-      <input type="text" id="editTitle" placeholder="Nome / Destinatário" />
-      <input type="text" id="editNotes" placeholder="Notas / Ideia / Onde está guardada" />
+      <input type="text" id="editTitle" placeholder="Título" />
       <select id="editOwner"></select>
+      <select id="editCategory" style="display:none;"></select>
       <input type="date" id="editDate" style="display:none;" />
       <select id="editStatus"></select>
     </div>
@@ -430,46 +497,38 @@
   }
 
   // --- DADOS E FIREBASE ---
-  const STORAGE_KEY = 'grinchmas_casal_v1';
+  const STORAGE_KEY = 'grinchmas_casal_v2';
   const DB_URL = 'https://natal-grinch-default-rtdb.europe-west1.firebasedatabase.app/casal.json';
 
   const OWNERS = ['Ambos', 'Nathana', 'Jorel'];
+  const GIFT_STATUSES = ['Ideia', 'Comprado', 'Embrulhado', 'Descartado'];
+  const CHECKLIST_CATS = ['Compras de Mercado', 'Malas', 'Prendas', 'Outros / Saída'];
 
   const defaultData = {
     prendas: [
-      { id: 301, title: 'Prenda para Isis', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
-      { id: 302, title: 'Prenda para o Lian', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
-      { id: 303, title: 'Prenda para o Juliano', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
-      { id: 304, title: 'Prenda para Cris', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
-      { id: 305, title: 'Prenda para prima do Juliano', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
-      { id: 306, title: 'Prenda para primo do Juliano', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
-      { id: 307, title: 'Prenda para bebé', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
-      { id: 308, title: 'Prenda para Arthur', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
-      { id: 309, title: 'Prenda para Heitor', owner: 'Ambos', notes: '', status: 'Ideia', done: false },
-      { id: 310, title: 'Prenda para Jorel', owner: 'Nathana', notes: '', status: 'Ideia', done: false }
+      { id: 301, title: 'Isis', ideas: [] },
+      { id: 302, title: 'Lian', ideas: [] },
+      { id: 303, title: 'Juliano', ideas: [] },
+      { id: 304, title: 'Cris', ideas: [] },
+      { id: 305, title: 'Prima do Juliano', ideas: [] },
+      { id: 306, title: 'Primo do Juliano', ideas: [] },
+      { id: 307, title: 'Bebé', ideas: [] },
+      { id: 308, title: 'Arthur', ideas: [] },
+      { id: 309, title: 'Heitor', ideas: [] },
+      { id: 310, title: 'Jorel', ideas: [] }
     ],
     malas: {
-      'Nathana': [
-        { id: 401, title: 'Roupa da Ceia e pijama', done: false }
-      ],
-      'Jorel': [
-        { id: 402, title: 'Roupa da Ceia e carregadores', done: false }
-      ],
-      'Isis': [
-        { id: 403, title: 'Roupa da Ceia e escova', done: false }
-      ],
-      'Lian': [
-        { id: 404, title: 'Roupa da Ceia + muda extra', done: false }
-      ],
-      'Geral': [
-        { id: 405, title: 'Prendas embrulhadas no saco/mala', done: false }
-      ]
+      'Nathana': [{ id: 401, title: 'Roupa da Ceia e pijama', done: false }],
+      'Jorel': [{ id: 402, title: 'Roupa da Ceia e carregadores', done: false }],
+      'Isis': [{ id: 403, title: 'Roupa da Ceia e escova', done: false }],
+      'Lian': [{ id: 404, title: 'Roupa da Ceia + muda extra', done: false }],
+      'Geral': [{ id: 405, title: 'Prendas embrulhadas no saco/mala', done: false }]
     },
     checklist: [
-      { id: 501, title: 'Embrulhar todas as prendas e colocar etiquetas', owner: 'Ambos', status: 'Pendente', done: false },
-      { id: 502, title: 'Carregar malas e prendas no carro', owner: 'Jorel', status: 'Pendente', done: false },
-      { id: 503, title: 'Confirmar comida e água do cão antes de sair', owner: 'Nathana', status: 'Pendente', done: false },
-      { id: 504, title: 'Desligar luzes/aquecedores e trancar casa', owner: 'Ambos', status: 'Pendente', done: false }
+      { id: 501, title: 'Comprar bebidas e gelo', category: 'Compras de Mercado', owner: 'Ambos', status: 'Pendente', done: false },
+      { id: 502, title: 'Carregar malas e prendas no carro', category: 'Outros / Saída', owner: 'Jorel', status: 'Pendente', done: false },
+      { id: 503, title: 'Confirmar comida e água do cão antes de sair', category: 'Outros / Saída', owner: 'Nathana', status: 'Pendente', done: false },
+      { id: 504, title: 'Desligar luzes/aquecedores e trancar casa', category: 'Outros / Saída', owner: 'Ambos', status: 'Pendente', done: false }
     ],
     lembretes: [
       { id: 601, title: 'Fechar compras das prendas em falta', date: '2026-12-21', status: 'Urgente', done: false },
@@ -478,7 +537,33 @@
     ]
   };
 
-  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
+  // Migra automaticamente prendas antigas (v1) para o novo formato com múltiplas ideias
+  function migrateData(raw) {
+    if (!raw) return structuredClone(defaultData);
+    raw.prendas = (raw.prendas || []).map(p => {
+      if (Array.isArray(p.ideas)) return p;
+      const cleanName = (p.title || '').replace(/^Prenda para (o |a )?/i, '').trim() || p.title;
+      const ideas = [];
+      if (p.notes && p.notes.trim()) {
+        ideas.push({
+          id: Date.now() + Math.floor(Math.random() * 10000),
+          text: p.notes.trim(),
+          owner: p.owner || 'Ambos',
+          status: GIFT_STATUSES.includes(p.status) ? p.status : (p.done ? 'Embrulhado' : 'Ideia')
+        });
+      }
+      return { id: p.id, title: cleanName, ideas };
+    });
+    if (!raw.malas) raw.malas = structuredClone(defaultData.malas);
+    raw.checklist = (raw.checklist || []).map(c => ({
+      ...c,
+      category: c.category || 'Outros / Saída'
+    }));
+    if (!raw.lembretes) raw.lembretes = structuredClone(defaultData.lembretes);
+    return raw;
+  }
+
+  let state = migrateData(JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('grinchmas_casal_v1')));
   let lastSnapshot = null;
   let currentTab = 'painel';
   let selectedMala = Object.keys(state.malas)[0] || 'Geral';
@@ -494,11 +579,7 @@
       const res = await fetch(DB_URL);
       const data = await res.json();
       if (data) {
-        state = data;
-        if (!state.malas) state.malas = structuredClone(defaultData.malas);
-        if (!state.prendas) state.prendas = [];
-        if (!state.checklist) state.checklist = [];
-        if (!state.lembretes) state.lembretes = [];
+        state = migrateData(data);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         setSyncStatus('☁️ Sincronizado em tempo real');
         render();
@@ -576,6 +657,27 @@
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
   }
 
+  // Calcula o estado resumo de uma pessoa com base nas suas ideias
+  function getPersonGiftSummary(person) {
+    const ideas = person.ideas || [];
+    const active = ideas.filter(i => i.status !== 'Descartado');
+    const wrapped = active.filter(i => i.status === 'Embrulhado');
+    const bought = active.filter(i => i.status === 'Comprado');
+    if (wrapped.length > 0 && wrapped.length === active.length) {
+      return { label: 'Embrulhado', badge: 'wrap', checked: true, countText: `${wrapped.length} embrulhada(s)` };
+    }
+    if (wrapped.length > 0) {
+      return { label: 'Parcialmente Embrulhado', badge: 'wrap', checked: true, countText: `${wrapped.length} embrulhada(s), ${bought.length} comprada(s)` };
+    }
+    if (bought.length > 0) {
+      return { label: 'Comprado', badge: 'ok', checked: false, countText: `${bought.length} comprada(s)` };
+    }
+    if (active.length > 0) {
+      return { label: 'Em ideias', badge: '', checked: false, countText: `${active.length} ideia(s)` };
+    }
+    return { label: 'Sem ideias', badge: 'drop', checked: false, countText: 'Adiciona uma ideia' };
+  }
+
   function getTabs() {
     return [
       { id: 'painel', label: '🏠 Painel' },
@@ -602,7 +704,7 @@
   function renderPainel() {
     const dias24 = daysUntil(12, 24);
     const dias25 = daysUntil(12, 25);
-    const compradas = state.prendas.filter(p => p.status === 'Comprado' || p.status === 'Embrulhado' || p.done).length;
+    const embrulhadas = state.prendas.filter(p => getPersonGiftSummary(p).checked).length;
     const hoje = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
 
     return `
@@ -612,8 +714,8 @@
         <div class="countdown-grid">
           <div class="stat-box red"><div class="stat-num">${dias24}</div><div class="stat-label">Dias para a Véspera</div></div>
           <div class="stat-box"><div class="stat-num">${dias25}</div><div class="stat-label">Dias para o Natal</div></div>
-          <div class="stat-box red"><div class="stat-num">${compradas}/${state.prendas.length}</div><div class="stat-label">Prendas Prontas</div></div>
-          <div class="stat-box"><div class="stat-num">${state.checklist.filter(c => c.done).length}/${state.checklist.length}</div><div class="stat-label">Checklist Concluída</div></div>
+          <div class="stat-box red"><div class="stat-num">${embrulhadas}/${state.prendas.length}</div><div class="stat-label">Pessoas c/ Prenda Embrulhada</div></div>
+          <div class="stat-box"><div class="stat-num">${state.checklist.filter(c => c.done).length}/${state.checklist.length}</div><div class="stat-label">Itens da Checklist</div></div>
         </div>
       </div>
 
@@ -643,35 +745,58 @@
   function renderPrendas() {
     return `
       <div class="card">
-        <h2>🎁 Lista de Prendas (${state.prendas.length})</h2>
+        <h2>🎁 Pessoas & Ideias de Prendas (${state.prendas.length})</h2>
         <div class="form-row">
-          <input type="text" id="newTitle" placeholder="Destinatário (ex: Prenda para...)" />
-          <input type="text" id="newNotes" placeholder="Ideia / onde está guardada" />
-          <select id="newOwner">
-            ${OWNERS.map(o => `<option value="${o}">${o}</option>`).join('')}
-          </select>
-          <button class="btn" onclick="addPrenda()">+ Adicionar</button>
+          <input type="text" id="newPersonGiftName" placeholder="Adicionar nova pessoa (ex: Tia Ana...)" />
+          <button class="btn" onclick="addGiftPerson()">+ Adicionar Pessoa</button>
         </div>
-        ${state.prendas.map(item => {
-          const badgeClass = item.status === 'Embrulhado' ? 'wrap' : (item.status === 'Comprado' ? 'ok' : '');
+
+        ${state.prendas.map(person => {
+          const summary = getPersonGiftSummary(person);
+          const ideas = person.ideas || [];
           return `
-          <div class="list-item ${item.done ? 'done' : ''}">
-            <div class="item-left">
-              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('prendas', ${item.id})">
-              <div>
-                <div class="item-title">${item.title}</div>
-                <div class="item-meta">
-                  <span class="badge ${badgeClass}">${item.status}</span>
-                  Resp.: <strong>${item.owner || 'Ambos'}</strong>
-                  ${item.notes ? `<br>📝 ${item.notes}` : ''}
+            <div class="person-gift-card">
+              <div class="person-gift-header">
+                <div class="person-gift-title">
+                  <span>🎁 ${person.title}</span>
+                  <span class="badge ${summary.badge}">${summary.label}</span>
+                  <span style="font-size:0.78rem; color:#4a5543; font-family:'Nunito',sans-serif;">${summary.countText}</span>
                 </div>
+                <button class="btn red small" onclick="deleteGiftPerson(${person.id})">🗑️ Pessoa</button>
               </div>
+
+              <div class="form-row" style="margin-bottom:8px;">
+                <input type="text" id="ideaText_${person.id}" placeholder="Nova ideia p/ ${person.title} (ex: portátil, livro, pista...)" onkeydown="if(event.key==='Enter') addGiftIdea(${person.id})" />
+                <select id="ideaOwner_${person.id}" style="flex:0 0 115px;">
+                  ${OWNERS.map(o => `<option value="${o}">${o}</option>`).join('')}
+                </select>
+                <button class="btn small" onclick="addGiftIdea(${person.id})">+ Ideia</button>
+              </div>
+
+              ${ideas.length === 0
+                ? `<p style="font-size:0.83rem; font-weight:700; color:#6d7a63;">Ainda sem ideias para ${person.title}.</p>`
+                : ideas.map(idea => {
+                  const rowCls = idea.status === 'Descartado' ? 'descartado' : (idea.status === 'Embrulhado' ? 'embrulhado' : (idea.status === 'Comprado' ? 'comprado' : ''));
+                  return `
+                    <div class="idea-row ${rowCls}">
+                      <div class="item-left">
+                        <div>
+                          <div class="item-title" style="font-size:0.93rem;">${idea.text}</div>
+                          <div class="item-meta">Sugerido/Resp.: <strong>${idea.owner || 'Ambos'}</strong></div>
+                        </div>
+                      </div>
+                      <div class="item-actions">
+                        <select class="status-select" onchange="changeIdeaStatus(${person.id}, ${idea.id}, this.value)">
+                          ${GIFT_STATUSES.map(s => `<option value="${s}" ${s === idea.status ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                        <button class="btn red small" onclick="deleteGiftIdea(${person.id}, ${idea.id})">🗑️</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')
+              }
             </div>
-            <div class="item-actions">
-              <button class="btn light small" onclick="openEdit('prendas', ${item.id})">✏️</button>
-              <button class="btn red small" onclick="deleteItem('prendas', ${item.id})">🗑️</button>
-            </div>
-          </div>`;
+          `;
         }).join('')}
       </div>
     `;
@@ -713,31 +838,95 @@
   }
 
   function renderChecklist() {
+    const manualCategories = ['Compras de Mercado', 'Malas', 'Prendas', 'Outros / Saída'];
+
     return `
       <div class="card">
-        <h2>✅ Checklist Final (Véspera & Saída)</h2>
+        <h2>✅ Checklist Geral (Natal)</h2>
         <div class="form-row">
-          <input type="text" id="newTitle" placeholder="Tarefa (ex: Levar carregador, verificar gás...)" />
+          <input type="text" id="newTitle" placeholder="Adicionar item à checklist..." />
+          <select id="newCategory">
+            ${CHECKLIST_CATS.map(c => `<option value="${c}">${c}</option>`).join('')}
+          </select>
           <select id="newOwner">
             ${OWNERS.map(o => `<option value="${o}">${o}</option>`).join('')}
           </select>
           <button class="btn" onclick="addChecklist()">+ Adicionar</button>
         </div>
-        ${state.checklist.map(item => `
-          <div class="list-item ${item.done ? 'done' : ''}">
-            <div class="item-left">
-              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('checklist', ${item.id})">
-              <div>
-                <div class="item-title">${item.title}</div>
-                <div class="item-meta">Resp.: <strong>${item.owner || 'Ambos'}</strong></div>
+
+        <!-- Secção Automática de Prendas (ligada à aba Prendas) -->
+        <div class="checklist-section-title">
+          <span>🎁 Prendas (automático da aba Prendas)</span>
+          <span class="badge wrap">${state.prendas.filter(p => getPersonGiftSummary(p).checked).length}/${state.prendas.length} embrulhadas</span>
+        </div>
+        ${state.prendas.map(person => {
+          const summary = getPersonGiftSummary(person);
+          const wrappedNames = (person.ideas || []).filter(i => i.status === 'Embrulhado').map(i => i.text).join(', ');
+          return `
+            <div class="list-item ${summary.checked ? 'done' : ''}">
+              <div class="item-left">
+                <input type="checkbox" ${summary.checked ? 'checked' : ''} disabled title="Atualiza automaticamente quando marcas uma prenda como Embrulhado na aba Prendas">
+                <div>
+                  <div class="item-title">Prenda: ${person.title}</div>
+                  <div class="item-meta">
+                    <span class="badge ${summary.badge}">${summary.label}</span>
+                    ${wrappedNames ? `Embrulhada: <strong>${wrappedNames}</strong>` : summary.countText}
+                  </div>
+                </div>
               </div>
+              <button class="btn light small" onclick="currentTab='prendas'; render();">Ver Prenda</button>
             </div>
-            <div class="item-actions">
-              <button class="btn light small" onclick="openEdit('checklist', ${item.id})">✏️</button>
-              <button class="btn red small" onclick="deleteItem('checklist', ${item.id})">🗑️</button>
+          `;
+        }).join('')}
+
+        <!-- Secção Automática de Malas (ligada à aba Malas) -->
+        <div class="checklist-section-title">
+          <span>🧳 Malas (resumo automático)</span>
+        </div>
+        ${Object.keys(state.malas).map(name => {
+          const list = state.malas[name] || [];
+          const doneCount = list.filter(i => i.done).length;
+          const allDone = list.length > 0 && doneCount === list.length;
+          return `
+            <div class="list-item ${allDone ? 'done' : ''}">
+              <div class="item-left">
+                <input type="checkbox" ${allDone ? 'checked' : ''} disabled>
+                <div>
+                  <div class="item-title">Mala: ${name}</div>
+                  <div class="item-meta">${doneCount}/${list.length} itens prontos</div>
+                </div>
+              </div>
+              <button class="btn light small" onclick="selectedMala='${name.replace(/'/g, "\\'")}'; currentTab='malas'; render();">Abrir Mala</button>
             </div>
-          </div>
-        `).join('')}
+          `;
+        }).join('')}
+
+        <!-- Secções Manuais (Mercado, Malas extras, Prendas extras, Outros/Saída) -->
+        ${manualCategories.map(cat => {
+          const items = state.checklist.filter(c => (c.category || 'Outros / Saída') === cat);
+          if (items.length === 0) return '';
+          return `
+            <div class="checklist-section-title">
+              <span>${cat === 'Compras de Mercado' ? '🛒' : cat === 'Malas' ? '🧳' : cat === 'Prendas' ? '🎁' : '📌'} ${cat}</span>
+              <span class="badge">${items.filter(i => i.done).length}/${items.length}</span>
+            </div>
+            ${items.map(item => `
+              <div class="list-item ${item.done ? 'done' : ''}">
+                <div class="item-left">
+                  <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('checklist', ${item.id})">
+                  <div>
+                    <div class="item-title">${item.title}</div>
+                    <div class="item-meta">Resp.: <strong>${item.owner || 'Ambos'}</strong></div>
+                  </div>
+                </div>
+                <div class="item-actions">
+                  <button class="btn light small" onclick="openEdit('checklist', ${item.id})">✏️</button>
+                  <button class="btn red small" onclick="deleteItem('checklist', ${item.id})">🗑️</button>
+                </div>
+              </div>
+            `).join('')}
+          `;
+        }).join('')}
       </div>
     `;
   }
@@ -774,16 +963,51 @@
     `;
   }
 
-  function addPrenda() {
-    const title = document.getElementById('newTitle').value.trim();
-    const notes = document.getElementById('newNotes').value.trim();
-    const owner = document.getElementById('newOwner').value;
-    if (!title) return;
+  // --- AÇÕES DE PRENDAS (MÚLTIPLAS IDEIAS) ---
+  function addGiftPerson() {
+    const name = document.getElementById('newPersonGiftName').value.trim();
+    if (!name) return;
     snapshot();
-    state.prendas.push({ id: Date.now(), title, owner, notes, status: 'Ideia', done: false });
-    saveState(`Prenda "${title}" adicionada.`);
+    state.prendas.push({ id: Date.now(), title: name, ideas: [] });
+    saveState(`Pessoa "${name}" adicionada às prendas.`);
   }
 
+  function deleteGiftPerson(personId) {
+    if (!confirm('Apagar esta pessoa e todas as ideias dela?')) return;
+    snapshot();
+    const p = state.prendas.find(x => x.id === personId);
+    state.prendas = state.prendas.filter(x => x.id !== personId);
+    saveState(`Removido "${p.title}" das prendas.`);
+  }
+
+  function addGiftIdea(personId) {
+    const input = document.getElementById(`ideaText_${personId}`);
+    const owner = document.getElementById(`ideaOwner_${personId}`).value;
+    const text = input.value.trim();
+    if (!text) return;
+    snapshot();
+    const person = state.prendas.find(p => p.id === personId);
+    if (!person.ideas) person.ideas = [];
+    person.ideas.push({ id: Date.now(), text, owner, status: 'Ideia' });
+    saveState(`Ideia "${text}" adicionada para ${person.title}.`);
+  }
+
+  function changeIdeaStatus(personId, ideaId, newStatus) {
+    snapshot();
+    const person = state.prendas.find(p => p.id === personId);
+    const idea = person.ideas.find(i => i.id === ideaId);
+    idea.status = newStatus;
+    saveState(`"${idea.text}" (${person.title}) atualizado para "${newStatus}".`);
+  }
+
+  function deleteGiftIdea(personId, ideaId) {
+    snapshot();
+    const person = state.prendas.find(p => p.id === personId);
+    person.ideas = person.ideas.filter(i => i.id !== ideaId);
+    saveState(`Ideia removida de ${person.title}.`);
+  }
+
+  // --- OUTRAS AÇÕES ---
   function addMalaPerson() {
     const name = document.getElementById('newMalaName').value.trim();
     if (!name || state.malas[name]) return;
@@ -816,11 +1040,12 @@
 
   function addChecklist() {
     const title = document.getElementById('newTitle').value.trim();
+    const category = document.getElementById('newCategory').value;
     const owner = document.getElementById('newOwner').value;
     if (!title) return;
     snapshot();
-    state.checklist.push({ id: Date.now(), title, owner, status: 'Pendente', done: false });
-    saveState(`Tarefa "${title}" adicionada à Checklist.`);
+    state.checklist.push({ id: Date.now(), title, category, owner, status: 'Pendente', done: false });
+    saveState(`"${title}" adicionado em ${category}.`);
   }
 
   function addLembrete() {
@@ -852,23 +1077,21 @@
     editingRef = { tab, id };
     document.getElementById('editTitle').value = item.title;
 
-    const notesEl = document.getElementById('editNotes');
     const ownerEl = document.getElementById('editOwner');
+    const catEl = document.getElementById('editCategory');
     const dateEl = document.getElementById('editDate');
 
-    notesEl.style.display = tab === 'prendas' ? 'block' : 'none';
     ownerEl.style.display = tab === 'lembretes' ? 'none' : 'block';
+    catEl.style.display = tab === 'checklist' ? 'block' : 'none';
     dateEl.style.display = tab === 'lembretes' ? 'block' : 'none';
 
-    notesEl.value = item.notes || '';
     ownerEl.innerHTML = OWNERS.map(o => `<option value="${o}" ${o === (item.owner || 'Ambos') ? 'selected' : ''}>${o}</option>`).join('');
+    if (tab === 'checklist') {
+      catEl.innerHTML = CHECKLIST_CATS.map(c => `<option value="${c}" ${c === (item.category || 'Outros / Saída') ? 'selected' : ''}>${c}</option>`).join('');
+    }
     if (tab === 'lembretes') dateEl.value = item.date || '2026-12-24';
 
-    const opts = tab === 'prendas'
-      ? ['Ideia', 'Comprado', 'Embrulhado']
-      : tab === 'lembretes'
-        ? ['Urgente', 'Pendente', 'Concluído']
-        : ['Pendente', 'Concluído'];
+    const opts = tab === 'lembretes' ? ['Urgente', 'Pendente', 'Concluído'] : ['Pendente', 'Concluído'];
     document.getElementById('editStatus').innerHTML = opts.map(o => `<option ${o === item.status ? 'selected' : ''}>${o}</option>`).join('');
     document.getElementById('editModal').classList.add('open');
   }
@@ -878,8 +1101,8 @@
     snapshot();
     const item = state[editingRef.tab].find(i => i.id === editingRef.id);
     item.title = document.getElementById('editTitle').value.trim() || item.title;
-    if (editingRef.tab === 'prendas') item.notes = document.getElementById('editNotes').value.trim();
     if (editingRef.tab !== 'lembretes') item.owner = document.getElementById('editOwner').value;
+    if (editingRef.tab === 'checklist') item.category = document.getElementById('editCategory').value;
     if (editingRef.tab === 'lembretes') item.date = document.getElementById('editDate').value;
     item.status = document.getElementById('editStatus').value;
     closeModal('editModal');
