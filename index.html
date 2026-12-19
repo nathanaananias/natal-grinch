@@ -352,7 +352,7 @@
     <h3>✏️ Editar Item</h3>
     <div style="display:flex; flex-direction:column; gap:10px; text-align:left; margin:12px 0;">
       <input type="text" id="editTitle" placeholder="Nome do item" />
-      <input type="text" id="editOwner" placeholder="Responsável / Quem leva" />
+      <select id="editOwner"></select>
       <select id="editCategory" style="display:none;"></select>
       <input type="date" id="editDate" style="display:none;" />
       <select id="editStatus"></select>
@@ -401,11 +401,9 @@
 
   function migrateData(raw) {
     if (!raw) return structuredClone(defaultData);
-    // Garantir que cada prato da ceia tem array de ingredients
     (raw.ceia || []).forEach(d => {
       if (!Array.isArray(d.ingredients)) d.ingredients = [];
     });
-    // Garantir que pessoas é uma lista simples de nomes
     if (!Array.isArray(raw.pessoas)) {
       raw.pessoas = raw.pessoas ? Object.keys(raw.pessoas) : [...defaultData.pessoas];
     }
@@ -440,6 +438,12 @@
   }
 
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function ownerOptionsHtml(selected = 'Por definir') {
+    const list = ['Por definir', ...state.pessoas];
+    if (selected && !list.includes(selected)) list.push(selected);
+    return list.map(p => `<option value="${p}" ${p === selected ? 'selected' : ''}>${p}</option>`).join('');
+  }
 
   function daysUntil(month, day) {
     const today = new Date();
@@ -553,7 +557,9 @@
           <select id="newCategory">
             ${CEIA_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
           </select>
-          <input type="text" id="newOwner" placeholder="Responsável" />
+          <select id="newOwner">
+            ${ownerOptionsHtml('Por definir')}
+          </select>
           <button class="btn" onclick="addCeiaItem()">+ Adicionar</button>
         </div>
         ${state.ceia.map(item => `
@@ -624,7 +630,9 @@
         <h2>🧺 Outros Itens Gerais de Mercado</h2>
         <div class="form-row">
           <input type="text" id="newTitle" placeholder="Item extra (ex: Gelo, Guardanapos, Bebidas...)" />
-          <input type="text" id="newOwner" placeholder="Responsável pela compra" />
+          <select id="newOwner">
+            ${ownerOptionsHtml('Por definir')}
+          </select>
           <button class="btn" onclick="addMercadoItem()">+ Adicionar</button>
         </div>
         ${state.mercado.map(item => `
@@ -777,7 +785,7 @@
   function addCeiaItem() {
     const title = document.getElementById('newTitle').value.trim();
     const category = document.getElementById('newCategory').value;
-    const owner = document.getElementById('newOwner').value.trim() || 'Por definir';
+    const owner = document.getElementById('newOwner').value || 'Por definir';
     if (!title) return;
     snapshot();
     if (owner !== 'Por definir' && !state.pessoas.includes(owner)) state.pessoas.push(owner);
@@ -814,7 +822,7 @@
 
   function addMercadoItem() {
     const title = document.getElementById('newTitle').value.trim();
-    const owner = document.getElementById('newOwner').value.trim() || 'Por definir';
+    const owner = document.getElementById('newOwner').value || 'Por definir';
     if (!title) return;
     snapshot();
     state.mercado.push({ id: Date.now(), title, owner, status: 'Por comprar', done: false });
@@ -858,7 +866,7 @@
     catEl.style.display = tab === 'ceia' ? 'block' : 'none';
     dateEl.style.display = tab === 'lembretes' ? 'block' : 'none';
 
-    ownerEl.value = item.owner || '';
+    ownerEl.innerHTML = ownerOptionsHtml(item.owner || 'Por definir');
     if (tab === 'ceia') {
       catEl.innerHTML = CEIA_CATEGORIES.map(c => `<option ${c === item.category ? 'selected' : ''}>${c}</option>`).join('');
     }
@@ -878,7 +886,7 @@
     snapshot();
     const item = state[editingRef.tab].find(i => i.id === editingRef.id);
     item.title = document.getElementById('editTitle').value.trim() || item.title;
-    if (editingRef.tab !== 'lembretes') item.owner = document.getElementById('editOwner').value.trim() || 'Por definir';
+    if (editingRef.tab !== 'lembretes') item.owner = document.getElementById('editOwner').value || 'Por definir';
     if (editingRef.tab === 'ceia') item.category = document.getElementById('editCategory').value;
     if (editingRef.tab === 'lembretes') item.date = document.getElementById('editDate').value;
     item.status = document.getElementById('editStatus').value;
