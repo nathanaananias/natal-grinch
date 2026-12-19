@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Merry Grinchmas • Planeamento de Natal</title>
   <link rel="icon" type="image/png" href="grinch-icon.png" />
-<link rel="apple-touch-icon" href="grinch-icon.png" />
+  <link rel="apple-touch-icon" href="grinch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
@@ -98,7 +98,11 @@
       overflow-x: auto;
       padding-bottom: 8px;
       margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .tabs::-webkit-scrollbar { display: none; }
+
     .tab-btn {
       font-family: 'Fredoka', sans-serif;
       white-space: nowrap;
@@ -162,17 +166,29 @@
       gap: 8px;
       margin-bottom: 12px;
     }
-    input, select {
+
+    input:not([type="checkbox"]), select {
       font-family: 'Nunito', sans-serif;
       border: 2.5px solid var(--ink);
       border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 0.95rem;
+      padding: 10px 12px;
+      font-size: 1rem;
       font-weight: 700;
       background: #fff;
       flex: 1;
       min-width: 140px;
+      width: 100%;
     }
+
+    input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      flex: 0 0 22px;
+      accent-color: var(--grinch-dark);
+      cursor: pointer;
+    }
+
     .btn {
       font-family: 'Fredoka', sans-serif;
       border: 2.5px solid var(--ink);
@@ -208,9 +224,12 @@
     }
     .list-item.done { background: var(--grinch-soft); opacity: 0.8; }
     .list-item.done .item-title { text-decoration: line-through; }
-    .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
-    .item-left input[type="checkbox"] {
-      width: 20px; height: 20px; min-width: 20px; accent-color: var(--grinch-dark); cursor: pointer;
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 200px;
     }
     .item-title { font-weight: 800; font-size: 0.98rem; }
     .item-meta { font-size: 0.8rem; color: #4a5543; font-weight: 700; margin-top: 2px; }
@@ -311,6 +330,70 @@
       font-weight: 700;
       font-size: 0.9rem;
       line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+      body { padding-bottom: 40px; }
+      header { padding: 14px 12px 12px; }
+      .container { padding: 12px 10px; }
+      .card {
+        padding: 14px 12px;
+        border-radius: 14px;
+        margin-bottom: 12px;
+      }
+      .card h2 { font-size: 1.15rem; }
+
+      .tabs { gap: 6px; margin-bottom: 12px; }
+      .tab-btn {
+        padding: 8px 12px;
+        font-size: 0.88rem;
+        border-radius: 12px;
+      }
+
+      .countdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .stat-box { padding: 10px 8px; }
+      .stat-num { font-size: 1.65rem; }
+      .stat-label { font-size: 0.78rem; }
+
+      .form-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .form-row .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .list-item {
+        padding: 10px;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .item-left {
+        min-width: 0;
+        width: 100%;
+        align-items: flex-start;
+      }
+      .item-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .person-pills { gap: 6px; }
+      .pill { padding: 6px 11px; font-size: 0.85rem; }
+
+      .modal {
+        padding: 16px 14px;
+        border-radius: 16px;
+        max-height: 90vh;
+      }
+      .modal-actions .btn {
+        flex: 1;
+        justify-content: center;
+      }
     }
   </style>
 </head>
