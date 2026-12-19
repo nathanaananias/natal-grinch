@@ -76,6 +76,14 @@
       margin-top: 8px;
     }
 
+    .sync-status {
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-top: 6px;
+      color: var(--ink);
+      opacity: 0.85;
+    }
+
     .container {
       max-width: 920px;
       margin: 0 auto;
@@ -313,6 +321,7 @@
   </div>
   <h1 class="logo">Merry <span>Grinchmas</span></h1>
   <div class="subtitle">Planeamento de Natal • Ceia, Mercado & Convidados</div>
+  <div class="sync-status" id="syncStatus">☁️ A ligar ao Firebase...</div>
 </header>
 
 <div class="container">
@@ -366,6 +375,7 @@
 
 <script>
   const STORAGE_KEY = 'grinchmas_planeamento_v3';
+  const DB_URL = 'https://natal-grinch-default-rtdb.europe-west1.firebasedatabase.app/ceia.json';
 
   const CEIA_CATEGORIES = [
     'Jantar Principal',
@@ -418,8 +428,47 @@
   let selectedPerson = state.pessoas[0] || '';
   let editingRef = null;
 
+  function setSyncStatus(text) {
+    const el = document.getElementById('syncStatus');
+    if (el) el.textContent = text;
+  }
+
+  async function loadFromFirebase() {
+    try {
+      const res = await fetch(DB_URL);
+      const data = await res.json();
+      if (data) {
+        state = migrateData(data);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        setSyncStatus('☁️ Sincronizado em tempo real');
+        render();
+      } else {
+        await pushToFirebase();
+      }
+    } catch (err) {
+      setSyncStatus('⚠️ Sem ligação — a usar cópia local');
+      console.warn('A usar dados locais (offline):', err);
+    }
+  }
+
+  async function pushToFirebase() {
+    try {
+      await fetch(DB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state)
+      });
+      const hora = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      setSyncStatus(`☁️ Sincronizado às ${hora}`);
+    } catch (err) {
+      setSyncStatus('⚠️ Erro ao sincronizar — guardado localmente');
+      console.warn('Erro ao sincronizar com o Firebase:', err);
+    }
+  }
+
   function saveState(msg) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    pushToFirebase();
     const hora = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
     document.getElementById('confirmMessage').textContent = `${msg} (guardado às ${hora})`;
     document.getElementById('confirmModal').classList.add('open');
@@ -433,6 +482,7 @@
     state = JSON.parse(lastSnapshot);
     lastSnapshot = null;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    pushToFirebase();
     closeModal('confirmModal');
     render();
   }
@@ -810,6 +860,7 @@
     const ing = dish.ingredients.find(i => i.id === ingId);
     ing.done = !ing.done;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    pushToFirebase();
     render();
   }
 
@@ -921,6 +972,8 @@
   }
 
   render();
+  loadFromFirebase();
+  setInterval(loadFromFirebase, 15000);
 </script>
 </body>
 </html>
