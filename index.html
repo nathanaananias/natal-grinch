@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merry Grinchmas • Plano de Natal</title>
+  <title>Merry Grinchmas • Planeamento de Natal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
@@ -36,10 +36,8 @@
     header {
       background: linear-gradient(135deg, var(--grinch-dark) 0%, var(--grinch) 65%, #96e026 100%);
       border-bottom: 4px solid var(--ink);
-      padding: 18px 16px 14px;
+      padding: 18px 16px 16px;
       text-align: center;
-      position: relative;
-      overflow: hidden;
     }
 
     .lights {
@@ -73,32 +71,9 @@
       background: var(--ink);
       color: #fff;
       display: inline-block;
-      padding: 4px 12px;
+      padding: 4px 14px;
       border-radius: 999px;
       margin-top: 8px;
-    }
-
-    .mode-bar {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-    .mode-btn {
-      font-family: 'Fredoka', sans-serif;
-      border: 2.5px solid var(--ink);
-      background: #fff;
-      color: var(--ink);
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      box-shadow: 0 2px 0 var(--ink);
-    }
-    .mode-btn.active {
-      background: var(--red);
-      color: #fff;
     }
 
     .container {
@@ -128,10 +103,7 @@
       transition: transform 0.1s;
     }
     .tab-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
-    .tab-btn.active {
-      background: var(--grinch);
-      color: var(--ink);
-    }
+    .tab-btn.active { background: var(--grinch); }
 
     .card {
       background: var(--card);
@@ -154,7 +126,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 6px;
     }
     .stat-box {
       background: var(--grinch-soft);
@@ -199,9 +171,14 @@
       box-shadow: 0 3px 0 var(--ink);
       background: var(--grinch);
       color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .btn.red { background: var(--red); color: #fff; }
     .btn.light { background: #fff; }
+    .btn.blue { background: #e8f0fe; color: #174ea6; }
     .btn.small { padding: 5px 9px; font-size: 0.8rem; box-shadow: 0 2px 0 var(--ink); }
 
     .list-item {
@@ -214,18 +191,18 @@
       padding: 10px 12px;
       margin-bottom: 8px;
       background: #fff;
+      flex-wrap: wrap;
     }
-    .list-item.done {
-      background: var(--grinch-soft);
-      opacity: 0.78;
-    }
+    .list-item.done { background: var(--grinch-soft); opacity: 0.8; }
     .list-item.done .item-title { text-decoration: line-through; }
-    .item-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .item-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
     .item-left input[type="checkbox"] {
       width: 20px; height: 20px; min-width: 20px; accent-color: var(--grinch-dark); cursor: pointer;
     }
     .item-title { font-weight: 800; font-size: 0.98rem; }
-    .item-meta { font-size: 0.8rem; color: #4a5543; font-weight: 700; }
+    .item-meta { font-size: 0.8rem; color: #4a5543; font-weight: 700; margin-top: 2px; }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -234,9 +211,10 @@
       font-size: 0.72rem;
       font-weight: 800;
       background: var(--gold);
-      margin-left: 4px;
+      margin-right: 4px;
     }
     .badge.ok { background: var(--grinch); }
+    .badge.cat { background: #ffe5b4; }
     .badge.warn { background: #ff9f9f; }
 
     .person-pills {
@@ -253,7 +231,6 @@
     }
     .pill.active { background: var(--red); color: #fff; }
 
-    /* Modal de Confirmação / Edição */
     .modal-backdrop {
       position: fixed; inset: 0;
       background: rgba(30,38,24,0.62);
@@ -281,16 +258,6 @@
     }
     .modal p { font-weight: 700; margin-bottom: 14px; font-size: 0.95rem; }
     .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-
-    .share-box {
-      background: #fff9db;
-      border: 2.5px dashed var(--ink);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-top: 8px;
-    }
   </style>
 </head>
 <body>
@@ -301,11 +268,7 @@
     <div class="bulb r"></div><div class="bulb g"></div><div class="bulb y"></div>
   </div>
   <h1 class="logo">Merry <span>Grinchmas</span></h1>
-  <div class="subtitle" id="modeSubtitle">Organizador de Natal</div>
-  <div class="mode-bar">
-    <button class="mode-btn" id="btnModeFamilia" onclick="switchMode('familia')">👨‍👩‍👧‍👦 Área Casal (Nathana & Jorel)</button>
-    <button class="mode-btn" id="btnModeGrupo" onclick="switchMode('ceia')">🎄 Área Amigos (Ceia & Listas)</button>
-  </div>
+  <div class="subtitle">Planeamento de Natal • Ceia, Mercado & Convidados</div>
 </header>
 
 <div class="container">
@@ -332,6 +295,8 @@
     <div style="display:flex; flex-direction:column; gap:10px; text-align:left; margin:12px 0;">
       <input type="text" id="editTitle" placeholder="Nome do item" />
       <input type="text" id="editOwner" placeholder="Responsável / Quem leva" />
+      <select id="editCategory" style="display:none;"></select>
+      <input type="date" id="editDate" style="display:none;" />
       <select id="editStatus"></select>
     </div>
     <div class="modal-actions">
@@ -342,60 +307,50 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'grinchmas_natal_v1';
+  const STORAGE_KEY = 'grinchmas_planeamento_v2';
+
+  const CEIA_CATEGORIES = [
+    'Jantar Principal',
+    'Acompanhamento',
+    'Salada',
+    'Petisco',
+    'Sobremesa',
+    'Bebida'
+  ];
 
   const defaultData = {
     ceia: [
-      { id: 1, title: 'Perua do Jorel', owner: 'Jorel', status: 'Por preparar', done: false },
-      { id: 2, title: 'Salada', owner: 'Por definir', status: 'Por comprar', done: false },
-      { id: 3, title: 'Petisco', owner: 'Por definir', status: 'Por comprar', done: false },
-      { id: 4, title: 'Arroz', owner: 'Nathana', status: 'Por comprar', done: false },
-      { id: 5, title: 'Farofa', owner: 'Por definir', status: 'Por comprar', done: false },
-      { id: 6, title: 'Salpicão brasileiro', owner: 'Nathana', status: 'Por comprar', done: false },
-      { id: 7, title: 'Sobremesas', owner: 'Por definir', status: 'Por comprar', done: false }
+      { id: 1, title: 'Perua do Jorel', category: 'Jantar Principal', owner: 'Jorel', status: 'Por preparar', done: false },
+      { id: 2, title: 'Salada', category: 'Salada', owner: 'Por definir', status: 'Por comprar', done: false },
+      { id: 3, title: 'Petisco', category: 'Petisco', owner: 'Por definir', status: 'Por comprar', done: false },
+      { id: 4, title: 'Arroz', category: 'Acompanhamento', owner: 'Nathana', status: 'Por comprar', done: false },
+      { id: 5, title: 'Farofa', category: 'Acompanhamento', owner: 'Por definir', status: 'Por comprar', done: false },
+      { id: 6, title: 'Salpicão brasileiro', category: 'Acompanhamento', owner: 'Nathana', status: 'Por comprar', done: false },
+      { id: 7, title: 'Sobremesas', category: 'Sobremesa', owner: 'Por definir', status: 'Por comprar', done: false }
     ],
     pessoas: {
-      'Nathana & Jorel': [
-        { id: 101, title: 'Perua do Jorel', owner: 'Nathana & Jorel', status: 'Confirmado', done: false }
+      'Nathana': [],
+      'Jorel': [
+        { id: 101, title: 'Perua do Jorel', category: 'Jantar Principal', owner: 'Jorel', status: 'Confirmado', done: false }
       ],
-      'Juliano & Cris': [
-        { id: 102, title: 'Bebidas / Sobremesa (a definir)', owner: 'Juliano & Cris', status: 'Por confirmar', done: false }
-      ],
-      'Convidado 3': []
+      'Juliano': [],
+      'Cris': []
     },
     mercado: [
       { id: 201, title: 'Ingredientes do salpicão', owner: 'Nathana', status: 'Por comprar', done: false },
       { id: 202, title: 'Farinha de mandioca p/ farofa', owner: 'Jorel', status: 'Por comprar', done: false }
     ],
-    prendas: [
-      { id: 301, title: 'Prenda para Isis', owner: 'Nathana & Jorel', status: 'Ideia', done: false },
-      { id: 302, title: 'Prenda para o Lian', owner: 'Nathana & Jorel', status: 'Ideia', done: false },
-      { id: 303, title: 'Prenda para o Juliano', owner: 'Nathana & Jorel', status: 'Ideia', done: false },
-      { id: 304, title: 'Prenda para Cris', owner: 'Nathana & Jorel', status: 'Ideia', done: false },
-      { id: 305, title: 'Prenda para prima do Juliano', owner: 'Nathana & Jorel', status: 'Ideia', done: false },
-      { id: 306, title: 'Prenda para primo do Juliano', owner: 'Nathana & Jorel', status: 'Ideia', done: false },
-      { id: 307, title: 'Prenda para bebé', owner: 'Nathana & Jorel', status: 'Ideia', done: false },
-      { id: 308, title: 'Prenda para Arthur', owner: 'Nathana & Jorel', status: 'Ideia', done: false },
-      { id: 309, title: 'Prenda para Heitor', owner: 'Nathana & Jorel', status: 'Ideia', done: false },
-      { id: 310, title: 'Prenda para Jorel', owner: 'Nathana', status: 'Ideia', done: false }
-    ],
-    mala: [
-      { id: 401, title: 'Roupa da Ceia (Nathana, Jorel, Isis, Lian)', owner: 'Família', status: 'Por fazer', done: false },
-      { id: 402, title: 'Prendas embrulhadas no saco/mala', owner: 'Casal', status: 'Por fazer', done: false },
-      { id: 403, title: 'Carregadores e documentos', owner: 'Jorel', status: 'Por fazer', done: false }
-    ],
     lembretes: [
-      { id: 501, title: 'Confirmar o que cada amigo leva para a ceia', owner: '5 dias antes', status: 'Urgente', done: false },
-      { id: 502, title: 'Comprar frescos e bebidas no mercado', owner: '2 dias antes', status: 'Pendente', done: false },
-      { id: 503, title: 'Temperar/preparar a perua do Jorel e embrulhar prendas', owner: 'Véspera (24 dez)', status: 'Pendente', done: false }
+      { id: 501, title: 'Confirmar o que cada pessoa leva para a ceia', date: '2026-12-20', status: 'Urgente', done: false },
+      { id: 502, title: 'Fazer compras de frescos e bebidas no mercado', date: '2026-12-22', status: 'Pendente', done: false },
+      { id: 503, title: 'Preparar a perua do Jorel e organizar a mesa', date: '2026-12-24', status: 'Pendente', done: false }
     ]
   };
 
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
   let lastSnapshot = null;
-  let currentMode = window.location.hash === '#ceia' ? 'ceia' : 'familia';
   let currentTab = 'painel';
-  let selectedPerson = Object.keys(state.pessoas)[0];
+  let selectedPerson = Object.keys(state.pessoas)[0] || '';
   let editingRef = null;
 
   function saveState(msg) {
@@ -419,87 +374,93 @@
 
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-  function switchMode(mode) {
-    currentMode = mode;
-    window.location.hash = mode;
-    currentTab = 'painel';
-    render();
+  function daysUntil(month, day) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let target = new Date(today.getFullYear(), month - 1, day);
+    target.setHours(0, 0, 0, 0);
+    if (today > target) {
+      target = new Date(today.getFullYear() + 1, month - 1, day);
+    }
+    return Math.round((target - today) / (1000 * 60 * 60 * 24));
   }
 
-  function daysUntil(month, day) {
-    const now = new Date();
-    let target = new Date(now.getFullYear(), month - 1, day);
-    if (now > target && now.toDateString() !== target.toDateString()) {
-      target = new Date(now.getFullYear() + 1, month - 1, day);
-    }
-    return Math.ceil((target - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / (1000 * 60 * 60 * 24));
+  function buildGoogleCalendarUrl(title, dateStr) {
+    const cleanDate = (dateStr || '2026-12-24').replace(/-/g, '');
+    const d = new Date(dateStr ? dateStr + 'T12:00:00' : '2026-12-24T12:00:00');
+    d.setDate(d.getDate() + 1);
+    const nextDate = d.toISOString().slice(0, 10).replace(/-/g, '');
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: `Natal: ${title}`,
+      details: 'Lembrete criado no Planeamento de Natal Merry Grinchmas.',
+      dates: `${cleanDate}/${nextDate}`
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
+  function formatDatePT(dateStr) {
+    if (!dateStr) return 'Sem data';
+    const [y, m, d] = dateStr.split('-');
+    return `${d}/${m}/${y}`;
   }
 
   function getTabs() {
-    if (currentMode === 'ceia') {
-      return [
-        { id: 'painel', label: '🏠 Painel' },
-        { id: 'ceia', label: '🍽️ Ceia Geral' },
-        { id: 'pessoas', label: '👤 Por Pessoa' }
-      ];
-    }
     return [
       { id: 'painel', label: '🏠 Painel' },
-      { id: 'ceia', label: '🍽️ Ceia Geral' },
+      { id: 'ceia', label: '🍽️ Ceia' },
       { id: 'mercado', label: '🛒 Mercado' },
-      { id: 'prendas', label: '🎁 Prendas' },
-      { id: 'mala', label: '🧳 Mala & Checklist' },
+      { id: 'pessoas', label: '👤 Por Pessoa' },
       { id: 'lembretes', label: '⏰ Lembretes' }
     ];
   }
 
   function render() {
-    document.getElementById('btnModeFamilia').classList.toggle('active', currentMode === 'familia');
-    document.getElementById('btnModeGrupo').classList.toggle('active', currentMode === 'ceia');
-    document.getElementById('modeSubtitle').textContent =
-      currentMode === 'familia' ? 'Área Privada • Nathana & Jorel' : 'Área do Grupo • Ceia & Listas por Pessoa';
-
-    const tabs = getTabs();
-    document.getElementById('tabsBar').innerHTML = tabs.map(t =>
+    document.getElementById('tabsBar').innerHTML = getTabs().map(t =>
       `<button class="tab-btn ${currentTab === t.id ? 'active' : ''}" onclick="currentTab='${t.id}'; render();">${t.label}</button>`
     ).join('');
 
     const area = document.getElementById('contentArea');
     if (currentTab === 'painel') area.innerHTML = renderPainel();
+    else if (currentTab === 'ceia') area.innerHTML = renderCeia();
+    else if (currentTab === 'mercado') area.innerHTML = renderMercado();
     else if (currentTab === 'pessoas') area.innerHTML = renderPessoas();
-    else area.innerHTML = renderListTab(currentTab);
+    else if (currentTab === 'lembretes') area.innerHTML = renderLembretes();
   }
 
   function renderPainel() {
     const dias24 = daysUntil(12, 24);
     const dias25 = daysUntil(12, 25);
-    const baseUrl = window.location.href.split('#')[0];
+    const hoje = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
 
     return `
       <div class="card">
         <h2>🎄 Contagem Decrescente do Grinch</h2>
+        <p style="font-weight:700; font-size:0.88rem; margin-bottom:10px; color:#4a5543;">Hoje é ${hoje} — contagem atualizada automaticamente pelo calendário.</p>
         <div class="countdown-grid">
           <div class="stat-box red"><div class="stat-num">${dias24}</div><div class="stat-label">Dias para a Véspera (24 dez)</div></div>
           <div class="stat-box"><div class="stat-num">${dias25}</div><div class="stat-label">Dias para o Natal (25 dez)</div></div>
-          <div class="stat-box"><div class="stat-num">${state.ceia.filter(i => i.done).length}/${state.ceia.length}</div><div class="stat-label">Itens da Ceia Prontos</div></div>
-          ${currentMode === 'familia' ? `<div class="stat-box red"><div class="stat-num">${state.prendas.filter(i => i.status === 'Comprado' || i.status === 'Embrulhado').length}/${state.prendas.length}</div><div class="stat-label">Prendas Compradas</div></div>` : ''}
-        </div>
-        <div class="share-box">
-          <strong>🔗 Links para partilhar (sem login nem senha):</strong><br>
-          • Para o Jorel (privado): <code>${baseUrl}#familia</code><br>
-          • Para os amigos (ceia e listas): <code>${baseUrl}#ceia</code>
+          <div class="stat-box"><div class="stat-num">${state.ceia.filter(i => i.done).length}/${state.ceia.length}</div><div class="stat-label">Pratos da Ceia Prontos</div></div>
+          <div class="stat-box red"><div class="stat-num">${state.mercado.filter(i => i.done).length}/${state.mercado.length}</div><div class="stat-label">Compras de Mercado Feitas</div></div>
         </div>
       </div>
+
       <div class="card">
-        <h2>⏰ Lembretes Prioritários</h2>
+        <h2>⏰ Próximos Lembretes</h2>
         ${state.lembretes.map(item => `
           <div class="list-item ${item.done ? 'done' : ''}">
             <div class="item-left">
               <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('lembretes', ${item.id})">
               <div>
                 <div class="item-title">${item.title}</div>
-                <div class="item-meta">Prazo: <span class="badge warn">${item.owner}</span></div>
+                <div class="item-meta">
+                  <span class="badge warn">${formatDatePT(item.date)}</span>
+                  <span class="badge">${item.status}</span>
+                </div>
               </div>
+            </div>
+            <div class="item-actions">
+              <a class="btn blue small" href="${buildGoogleCalendarUrl(item.title, item.date)}" target="_blank" rel="noopener">📅 Google Calendar</a>
             </div>
           </div>
         `).join('')}
@@ -507,41 +468,65 @@
     `;
   }
 
-  function renderListTab(tab) {
-    const titles = {
-      ceia: '🍽️ Lista Geral da Ceia de Natal',
-      mercado: '🛒 Compras de Mercado',
-      prendas: '🎁 Lista de Prendas (Nathana & Jorel)',
-      mala: '🧳 Mala & Checklist',
-      lembretes: '⏰ Lembretes por Prazo'
-    };
-    const statusOpts = tab === 'prendas'
-      ? ['Ideia', 'Comprado', 'Embrulhado']
-      : ['Por comprar', 'Por preparar', 'Confirmado', 'Pronto'];
-
+  function renderCeia() {
     return `
       <div class="card">
-        <h2>${titles[tab]}</h2>
+        <h2>🍽️ Ceia de Natal</h2>
         <div class="form-row">
-          <input type="text" id="newTitle" placeholder="Adicionar novo item..." />
-          <input type="text" id="newOwner" placeholder="${tab === 'lembretes' ? 'Prazo (ex: 3 dias antes)' : 'Responsável'}" />
-          <button class="btn" onclick="addItem('${tab}', '${statusOpts[0]}')">+ Adicionar</button>
+          <input type="text" id="newTitle" placeholder="Prato (ex: Bacalhau, Pudim, Bruschetta...)" />
+          <select id="newCategory">
+            ${CEIA_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+          </select>
+          <input type="text" id="newOwner" placeholder="Responsável" />
+          <button class="btn" onclick="addCeiaItem()">+ Adicionar</button>
         </div>
-        ${state[tab].map(item => `
+        ${state.ceia.map(item => `
           <div class="list-item ${item.done ? 'done' : ''}">
             <div class="item-left">
-              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('${tab}', ${item.id})">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('ceia', ${item.id})">
               <div>
                 <div class="item-title">${item.title}</div>
                 <div class="item-meta">
-                  ${tab === 'lembretes' ? 'Prazo' : 'Resp.'}: ${item.owner || '—'}
-                  <span class="badge ${item.status === 'Comprado' || item.status === 'Embrulhado' || item.status === 'Pronto' ? 'ok' : ''}">${item.status}</span>
+                  <span class="badge cat">${item.category || 'Jantar Principal'}</span>
+                  Resp.: ${item.owner || 'Por definir'}
+                  <span class="badge ${item.status === 'Pronto' || item.status === 'Confirmado' ? 'ok' : ''}">${item.status}</span>
                 </div>
               </div>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn light small" onclick="openEdit('${tab}', ${item.id})">✏️</button>
-              <button class="btn red small" onclick="deleteItem('${tab}', ${item.id})">🗑️</button>
+            <div class="item-actions">
+              <button class="btn light small" onclick="openEdit('ceia', ${item.id})">✏️</button>
+              <button class="btn red small" onclick="deleteItem('ceia', ${item.id})">🗑️</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderMercado() {
+    return `
+      <div class="card">
+        <h2>🛒 Lista de Compras de Mercado</h2>
+        <div class="form-row">
+          <input type="text" id="newTitle" placeholder="Item a comprar (ex: Maionese, Bebidas...)" />
+          <input type="text" id="newOwner" placeholder="Responsável pela compra" />
+          <button class="btn" onclick="addMercadoItem()">+ Adicionar</button>
+        </div>
+        ${state.mercado.map(item => `
+          <div class="list-item ${item.done ? 'done' : ''}">
+            <div class="item-left">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('mercado', ${item.id})">
+              <div>
+                <div class="item-title">${item.title}</div>
+                <div class="item-meta">
+                  Responsável: <strong>${item.owner || 'Por definir'}</strong>
+                  <span class="badge ${item.status === 'Comprado' ? 'ok' : ''}">${item.status}</span>
+                </div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn light small" onclick="openEdit('mercado', ${item.id})">✏️</button>
+              <button class="btn red small" onclick="deleteItem('mercado', ${item.id})">🗑️</button>
             </div>
           </div>
         `).join('')}
@@ -551,44 +536,105 @@
 
   function renderPessoas() {
     const names = Object.keys(state.pessoas);
+    if (!names.includes(selectedPerson)) selectedPerson = names[0] || '';
     const items = state.pessoas[selectedPerson] || [];
+
     return `
       <div class="card">
         <h2>👤 Listas por Pessoa</h2>
         <div class="form-row">
-          <input type="text" id="newPersonName" placeholder="Novo nome / família (ex: Tia Ana)" />
+          <input type="text" id="newPersonName" placeholder="Adicionar pessoa (ex: Arthur, Heitor...)" />
           <button class="btn" onclick="addPerson()">+ Adicionar Pessoa</button>
         </div>
         <div class="person-pills">
-          ${names.map(n => `<button class="pill ${n === selectedPerson ? 'active' : ''}" onclick="selectedPerson='${n}'; render();">${n}</button>`).join('')}
+          ${names.map(n => `<button class="pill ${n === selectedPerson ? 'active' : ''}" onclick="selectedPerson='${n.replace(/'/g, "\\'")}'; render();">${n}</button>`).join('')}
         </div>
+        ${selectedPerson ? `
+          <div class="form-row">
+            <input type="text" id="newTitle" placeholder="O que ${selectedPerson} vai levar..." />
+            <select id="newCategory">
+              ${CEIA_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+            <button class="btn" onclick="addPersonItem()">+ Guardar na Lista</button>
+          </div>
+          ${items.length === 0 ? `<p style="font-weight:700; color:#555;">Ainda sem itens na lista de ${selectedPerson}.</p>` : items.map(item => `
+            <div class="list-item ${item.done ? 'done' : ''}">
+              <div class="item-left">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="togglePersonDone(${item.id})">
+                <div>
+                  <div class="item-title">${item.title}</div>
+                  <div class="item-meta">
+                    <span class="badge cat">${item.category || 'Ceia'}</span>
+                    ${selectedPerson}
+                  </div>
+                </div>
+              </div>
+              <button class="btn red small" onclick="deletePersonItem(${item.id})">🗑️</button>
+            </div>
+          `).join('')}
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function renderLembretes() {
+    return `
+      <div class="card">
+        <h2>⏰ Lembretes de Natal</h2>
         <div class="form-row">
-          <input type="text" id="newTitle" placeholder="O que ${selectedPerson} vai levar..." />
-          <button class="btn" onclick="addPersonItem()">+ Guardar na Lista</button>
+          <input type="text" id="newTitle" placeholder="O que lembrar..." />
+          <input type="date" id="newDate" value="2026-12-23" />
+          <button class="btn" onclick="addLembrete()">+ Adicionar</button>
         </div>
-        ${items.length === 0 ? '<p style="font-weight:700; color:#555;">Ainda sem itens nesta lista.</p>' : items.map(item => `
+        ${state.lembretes.map(item => `
           <div class="list-item ${item.done ? 'done' : ''}">
             <div class="item-left">
-              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="togglePersonDone(${item.id})">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('lembretes', ${item.id})">
               <div>
                 <div class="item-title">${item.title}</div>
-                <div class="item-meta">${selectedPerson} <span class="badge">${item.status}</span></div>
+                <div class="item-meta">
+                  <span class="badge warn">${formatDatePT(item.date)}</span>
+                  <span class="badge ${item.status === 'Concluído' ? 'ok' : ''}">${item.status}</span>
+                </div>
               </div>
             </div>
-            <button class="btn red small" onclick="deletePersonItem(${item.id})">🗑️</button>
+            <div class="item-actions">
+              <a class="btn blue small" href="${buildGoogleCalendarUrl(item.title, item.date)}" target="_blank" rel="noopener">📅 Google Calendar</a>
+              <button class="btn light small" onclick="openEdit('lembretes', ${item.id})">✏️</button>
+              <button class="btn red small" onclick="deleteItem('lembretes', ${item.id})">🗑️</button>
+            </div>
           </div>
         `).join('')}
       </div>
     `;
   }
 
-  function addItem(tab, defaultStatus) {
+  function addCeiaItem() {
+    const title = document.getElementById('newTitle').value.trim();
+    const category = document.getElementById('newCategory').value;
+    const owner = document.getElementById('newOwner').value.trim() || 'Por definir';
+    if (!title) return;
+    snapshot();
+    state.ceia.push({ id: Date.now(), title, category, owner, status: 'Por preparar', done: false });
+    saveState(`Adicionado "${title}" (${category}) à Ceia.`);
+  }
+
+  function addMercadoItem() {
     const title = document.getElementById('newTitle').value.trim();
     const owner = document.getElementById('newOwner').value.trim() || 'Por definir';
     if (!title) return;
     snapshot();
-    state[tab].push({ id: Date.now(), title, owner, status: defaultStatus, done: false });
-    saveState(`Adicionado "${title}" em ${tab.toUpperCase()}.`);
+    state.mercado.push({ id: Date.now(), title, owner, status: 'Por comprar', done: false });
+    saveState(`Adicionado "${title}" ao Mercado (Resp.: ${owner}).`);
+  }
+
+  function addLembrete() {
+    const title = document.getElementById('newTitle').value.trim();
+    const date = document.getElementById('newDate').value || '2026-12-24';
+    if (!title) return;
+    snapshot();
+    state.lembretes.push({ id: Date.now(), title, date, status: 'Pendente', done: false });
+    saveState(`Lembrete "${title}" adicionado para ${formatDatePT(date)}.`);
   }
 
   function toggleDone(tab, id) {
@@ -610,10 +656,28 @@
     const item = state[tab].find(i => i.id === id);
     editingRef = { tab, id };
     document.getElementById('editTitle').value = item.title;
-    document.getElementById('editOwner').value = item.owner;
-    const opts = tab === 'prendas'
-      ? ['Ideia', 'Comprado', 'Embrulhado']
-      : ['Por comprar', 'Por preparar', 'Confirmado', 'Pronto', 'Pendente', 'Urgente'];
+
+    const ownerEl = document.getElementById('editOwner');
+    const catEl = document.getElementById('editCategory');
+    const dateEl = document.getElementById('editDate');
+
+    ownerEl.style.display = tab === 'lembretes' ? 'none' : 'block';
+    catEl.style.display = tab === 'ceia' ? 'block' : 'none';
+    dateEl.style.display = tab === 'lembretes' ? 'block' : 'none';
+
+    ownerEl.value = item.owner || '';
+    if (tab === 'ceia') {
+      catEl.innerHTML = CEIA_CATEGORIES.map(c => `<option ${c === item.category ? 'selected' : ''}>${c}</option>`).join('');
+    }
+    if (tab === 'lembretes') {
+      dateEl.value = item.date || '2026-12-24';
+    }
+
+    const opts = tab === 'mercado'
+      ? ['Por comprar', 'Comprado']
+      : tab === 'lembretes'
+        ? ['Urgente', 'Pendente', 'Concluído']
+        : ['Por comprar', 'Por preparar', 'Confirmado', 'Pronto'];
     document.getElementById('editStatus').innerHTML = opts.map(o => `<option ${o === item.status ? 'selected' : ''}>${o}</option>`).join('');
     document.getElementById('editModal').classList.add('open');
   }
@@ -623,10 +687,12 @@
     snapshot();
     const item = state[editingRef.tab].find(i => i.id === editingRef.id);
     item.title = document.getElementById('editTitle').value.trim() || item.title;
-    item.owner = document.getElementById('editOwner').value.trim();
+    if (editingRef.tab !== 'lembretes') item.owner = document.getElementById('editOwner').value.trim() || 'Por definir';
+    if (editingRef.tab === 'ceia') item.category = document.getElementById('editCategory').value;
+    if (editingRef.tab === 'lembretes') item.date = document.getElementById('editDate').value;
     item.status = document.getElementById('editStatus').value;
     closeModal('editModal');
-    saveState(`"${item.title}" atualizado para "${item.status}".`);
+    saveState(`"${item.title}" atualizado.`);
   }
 
   function addPerson() {
@@ -635,15 +701,16 @@
     snapshot();
     state.pessoas[name] = [];
     selectedPerson = name;
-    saveState(`Pessoa "${name}" adicionada às listas da ceia.`);
+    saveState(`Pessoa "${name}" adicionada às listas.`);
   }
 
   function addPersonItem() {
     const title = document.getElementById('newTitle').value.trim();
-    if (!title) return;
+    const category = document.getElementById('newCategory').value;
+    if (!title || !selectedPerson) return;
     snapshot();
-    state.pessoas[selectedPerson].push({ id: Date.now(), title, owner: selectedPerson, status: 'Confirmado', done: false });
-    saveState(`"${title}" adicionado à lista de ${selectedPerson}.`);
+    state.pessoas[selectedPerson].push({ id: Date.now(), title, category, owner: selectedPerson, status: 'Confirmado', done: false });
+    saveState(`"${title}" (${category}) adicionado à lista de ${selectedPerson}.`);
   }
 
   function togglePersonDone(id) {
