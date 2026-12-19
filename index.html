@@ -119,6 +119,8 @@
       margin-bottom: 10px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -179,6 +181,7 @@
     .btn.red { background: var(--red); color: #fff; }
     .btn.light { background: #fff; }
     .btn.blue { background: #e8f0fe; color: #174ea6; }
+    .btn.gold { background: var(--gold); color: var(--ink); }
     .btn.small { padding: 5px 9px; font-size: 0.8rem; box-shadow: 0 2px 0 var(--ink); }
 
     .list-item {
@@ -202,6 +205,24 @@
     .item-title { font-weight: 800; font-size: 0.98rem; }
     .item-meta { font-size: 0.8rem; color: #4a5543; font-weight: 700; margin-top: 2px; }
     .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .dish-market-card {
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fcfef9;
+    }
+    .dish-market-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px dashed #c8d6b8;
+    }
 
     .badge {
       display: inline-block;
@@ -245,8 +266,10 @@
       border: 4px solid var(--ink);
       border-radius: 20px;
       padding: 20px;
-      max-width: 420px;
+      max-width: 520px;
       width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
       box-shadow: 0 8px 0 var(--ink);
       text-align: center;
     }
@@ -257,7 +280,28 @@
       margin-bottom: 8px;
     }
     .modal p { font-weight: 700; margin-bottom: 14px; font-size: 0.95rem; }
-    .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+    .final-list-box {
+      text-align: left;
+      background: var(--grinch-soft);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .final-list-box h4 {
+      font-family: 'Fredoka', sans-serif;
+      color: var(--red-dark);
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+    .final-list-box ul {
+      padding-left: 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
@@ -278,7 +322,7 @@
 
 <!-- Painel de Confirmação ao Guardar -->
 <div class="modal-backdrop" id="confirmModal">
-  <div class="modal">
+  <div class="modal" style="max-width:420px;">
     <h3>🎄 Alteração Guardada!</h3>
     <p id="confirmMessage"></p>
     <div class="modal-actions">
@@ -288,9 +332,23 @@
   </div>
 </div>
 
+<!-- Modal Lista Final de Mercado -->
+<div class="modal-backdrop" id="finalMarketModal">
+  <div class="modal">
+    <h3>🧾 Lista Final de Mercado por Pessoa</h3>
+    <p style="font-size:0.85rem; color:#4a5543;">Apenas os ingredientes e itens que ainda faltam comprar.</p>
+    <div id="finalMarketContent"></div>
+    <div class="modal-actions">
+      <button class="btn gold" onclick="copyFinalList()">📋 Copiar para WhatsApp</button>
+      <button class="btn light" onclick="window.print()">🖨️ Imprimir</button>
+      <button class="btn" onclick="closeModal('finalMarketModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal de Edição -->
 <div class="modal-backdrop" id="editModal">
-  <div class="modal">
+  <div class="modal" style="max-width:420px;">
     <h3>✏️ Editar Item</h3>
     <div style="display:flex; flex-direction:column; gap:10px; text-align:left; margin:12px 0;">
       <input type="text" id="editTitle" placeholder="Nome do item" />
@@ -307,7 +365,7 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'grinchmas_planeamento_v2';
+  const STORAGE_KEY = 'grinchmas_planeamento_v3';
 
   const CEIA_CATEGORIES = [
     'Jantar Principal',
@@ -320,26 +378,20 @@
 
   const defaultData = {
     ceia: [
-      { id: 1, title: 'Perua do Jorel', category: 'Jantar Principal', owner: 'Jorel', status: 'Por preparar', done: false },
-      { id: 2, title: 'Salada', category: 'Salada', owner: 'Por definir', status: 'Por comprar', done: false },
-      { id: 3, title: 'Petisco', category: 'Petisco', owner: 'Por definir', status: 'Por comprar', done: false },
-      { id: 4, title: 'Arroz', category: 'Acompanhamento', owner: 'Nathana', status: 'Por comprar', done: false },
-      { id: 5, title: 'Farofa', category: 'Acompanhamento', owner: 'Por definir', status: 'Por comprar', done: false },
-      { id: 6, title: 'Salpicão brasileiro', category: 'Acompanhamento', owner: 'Nathana', status: 'Por comprar', done: false },
-      { id: 7, title: 'Sobremesas', category: 'Sobremesa', owner: 'Por definir', status: 'Por comprar', done: false }
+      { id: 1, title: 'Perua do Jorel', category: 'Jantar Principal', owner: 'Jorel', status: 'Por preparar', done: false, ingredients: [] },
+      { id: 2, title: 'Salada', category: 'Salada', owner: 'Por definir', status: 'Por comprar', done: false, ingredients: [] },
+      { id: 3, title: 'Petisco', category: 'Petisco', owner: 'Por definir', status: 'Por comprar', done: false, ingredients: [] },
+      { id: 4, title: 'Arroz', category: 'Acompanhamento', owner: 'Nathana', status: 'Por comprar', done: false, ingredients: [] },
+      { id: 5, title: 'Farofa', category: 'Acompanhamento', owner: 'Por definir', status: 'Por comprar', done: false, ingredients: [
+        { id: 202, text: 'Farinha de mandioca p/ farofa', done: false }
+      ] },
+      { id: 6, title: 'Salpicão brasileiro', category: 'Acompanhamento', owner: 'Nathana', status: 'Por comprar', done: false, ingredients: [
+        { id: 201, text: 'Ingredientes do salpicão', done: false }
+      ] },
+      { id: 7, title: 'Sobremesas', category: 'Sobremesa', owner: 'Por definir', status: 'Por comprar', done: false, ingredients: [] }
     ],
-    pessoas: {
-      'Nathana': [],
-      'Jorel': [
-        { id: 101, title: 'Perua do Jorel', category: 'Jantar Principal', owner: 'Jorel', status: 'Confirmado', done: false }
-      ],
-      'Juliano': [],
-      'Cris': []
-    },
-    mercado: [
-      { id: 201, title: 'Ingredientes do salpicão', owner: 'Nathana', status: 'Por comprar', done: false },
-      { id: 202, title: 'Farinha de mandioca p/ farofa', owner: 'Jorel', status: 'Por comprar', done: false }
-    ],
+    pessoas: ['Nathana', 'Jorel', 'Juliano', 'Cris', 'Isis'],
+    mercado: [],
     lembretes: [
       { id: 501, title: 'Confirmar o que cada pessoa leva para a ceia', date: '2026-12-20', status: 'Urgente', done: false },
       { id: 502, title: 'Fazer compras de frescos e bebidas no mercado', date: '2026-12-22', status: 'Pendente', done: false },
@@ -347,10 +399,25 @@
     ]
   };
 
-  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
+  function migrateData(raw) {
+    if (!raw) return structuredClone(defaultData);
+    // Garantir que cada prato da ceia tem array de ingredients
+    (raw.ceia || []).forEach(d => {
+      if (!Array.isArray(d.ingredients)) d.ingredients = [];
+    });
+    // Garantir que pessoas é uma lista simples de nomes
+    if (!Array.isArray(raw.pessoas)) {
+      raw.pessoas = raw.pessoas ? Object.keys(raw.pessoas) : [...defaultData.pessoas];
+    }
+    if (!Array.isArray(raw.mercado)) raw.mercado = [];
+    if (!Array.isArray(raw.lembretes)) raw.lembretes = [...defaultData.lembretes];
+    return raw;
+  }
+
+  let state = migrateData(JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('grinchmas_planeamento_v2')));
   let lastSnapshot = null;
   let currentTab = 'painel';
-  let selectedPerson = Object.keys(state.pessoas)[0] || '';
+  let selectedPerson = state.pessoas[0] || '';
   let editingRef = null;
 
   function saveState(msg) {
@@ -379,9 +446,7 @@
     today.setHours(0, 0, 0, 0);
     let target = new Date(today.getFullYear(), month - 1, day);
     target.setHours(0, 0, 0, 0);
-    if (today > target) {
-      target = new Date(today.getFullYear() + 1, month - 1, day);
-    }
+    if (today > target) target = new Date(today.getFullYear() + 1, month - 1, day);
     return Math.round((target - today) / (1000 * 60 * 60 * 24));
   }
 
@@ -403,6 +468,16 @@
     if (!dateStr) return 'Sem data';
     const [y, m, d] = dateStr.split('-');
     return `${d}/${m}/${y}`;
+  }
+
+  function getMarketStats() {
+    let total = state.mercado.length;
+    let done = state.mercado.filter(i => i.done).length;
+    state.ceia.forEach(d => {
+      total += (d.ingredients || []).length;
+      done += (d.ingredients || []).filter(i => i.done).length;
+    });
+    return { total, done };
   }
 
   function getTabs() {
@@ -431,6 +506,7 @@
   function renderPainel() {
     const dias24 = daysUntil(12, 24);
     const dias25 = daysUntil(12, 25);
+    const mStats = getMarketStats();
     const hoje = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
 
     return `
@@ -441,7 +517,7 @@
           <div class="stat-box red"><div class="stat-num">${dias24}</div><div class="stat-label">Dias para a Véspera (24 dez)</div></div>
           <div class="stat-box"><div class="stat-num">${dias25}</div><div class="stat-label">Dias para o Natal (25 dez)</div></div>
           <div class="stat-box"><div class="stat-num">${state.ceia.filter(i => i.done).length}/${state.ceia.length}</div><div class="stat-label">Pratos da Ceia Prontos</div></div>
-          <div class="stat-box red"><div class="stat-num">${state.mercado.filter(i => i.done).length}/${state.mercado.length}</div><div class="stat-label">Compras de Mercado Feitas</div></div>
+          <div class="stat-box red"><div class="stat-num">${mStats.done}/${mStats.total}</div><div class="stat-label">Itens de Mercado Comprados</div></div>
         </div>
       </div>
 
@@ -471,9 +547,9 @@
   function renderCeia() {
     return `
       <div class="card">
-        <h2>🍽️ Ceia de Natal</h2>
+        <h2>🍽️ Ceia de Natal (${state.ceia.length} pratos)</h2>
         <div class="form-row">
-          <input type="text" id="newTitle" placeholder="Prato (ex: Bacalhau, Pudim, Bruschetta...)" />
+          <input type="text" id="newTitle" placeholder="Prato (ex: Bacalhau, Pudim, Juninho...)" />
           <select id="newCategory">
             ${CEIA_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
           </select>
@@ -488,8 +564,9 @@
                 <div class="item-title">${item.title}</div>
                 <div class="item-meta">
                   <span class="badge cat">${item.category || 'Jantar Principal'}</span>
-                  Resp.: ${item.owner || 'Por definir'}
+                  Resp.: <strong>${item.owner || 'Por definir'}</strong>
                   <span class="badge ${item.status === 'Pronto' || item.status === 'Confirmado' ? 'ok' : ''}">${item.status}</span>
+                  ${item.ingredients && item.ingredients.length ? `<span class="badge">${item.ingredients.length} ingred.</span>` : ''}
                 </div>
               </div>
             </div>
@@ -506,9 +583,47 @@
   function renderMercado() {
     return `
       <div class="card">
-        <h2>🛒 Lista de Compras de Mercado</h2>
+        <h2>
+          <span>🛒 Mercado — Ingredientes por Prato</span>
+          <button class="btn gold small" onclick="openFinalMarketList()">🧾 Gerar Lista Final</button>
+        </h2>
+        <p style="font-size:0.85rem; font-weight:700; color:#4a5543; margin-bottom:12px;">
+          Todos os pratos adicionados em <strong>Ceia</strong> ou <strong>Por Pessoa</strong> aparecem aqui automaticamente. Escreve os ingredientes que precisam ser comprados!
+        </p>
+
+        ${state.ceia.map(dish => `
+          <div class="dish-market-card">
+            <div class="dish-market-header">
+              <div>
+                <strong style="font-family:'Fredoka',sans-serif; font-size:1.05rem;">${dish.title}</strong>
+                <span class="badge cat" style="margin-left:6px;">${dish.category}</span>
+              </div>
+              <span style="font-size:0.85rem; font-weight:800;">Resp.: ${dish.owner || 'Por definir'}</span>
+            </div>
+            <div class="form-row" style="margin-bottom:8px;">
+              <input type="text" id="ingInput_${dish.id}" placeholder="Adicionar ingrediente p/ ${dish.title}..." onkeydown="if(event.key==='Enter') addIngredient(${dish.id})" />
+              <button class="btn small" onclick="addIngredient(${dish.id})">+ Ingrediente</button>
+            </div>
+            ${(!dish.ingredients || dish.ingredients.length === 0)
+              ? `<p style="font-size:0.82rem; font-weight:700; color:#6d7a63;">Ainda sem ingredientes listados.</p>`
+              : dish.ingredients.map(ing => `
+                <div class="list-item ${ing.done ? 'done' : ''}" style="padding:7px 10px; margin-bottom:6px;">
+                  <div class="item-left">
+                    <input type="checkbox" ${ing.done ? 'checked' : ''} onchange="toggleIngredient(${dish.id}, ${ing.id})">
+                    <div class="item-title" style="font-size:0.9rem;">${ing.text}</div>
+                  </div>
+                  <button class="btn red small" onclick="deleteIngredient(${dish.id}, ${ing.id})">🗑️</button>
+                </div>
+              `).join('')
+            }
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card">
+        <h2>🧺 Outros Itens Gerais de Mercado</h2>
         <div class="form-row">
-          <input type="text" id="newTitle" placeholder="Item a comprar (ex: Maionese, Bebidas...)" />
+          <input type="text" id="newTitle" placeholder="Item extra (ex: Gelo, Guardanapos, Bebidas...)" />
           <input type="text" id="newOwner" placeholder="Responsável pela compra" />
           <button class="btn" onclick="addMercadoItem()">+ Adicionar</button>
         </div>
@@ -518,10 +633,7 @@
               <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('mercado', ${item.id})">
               <div>
                 <div class="item-title">${item.title}</div>
-                <div class="item-meta">
-                  Responsável: <strong>${item.owner || 'Por definir'}</strong>
-                  <span class="badge ${item.status === 'Comprado' ? 'ok' : ''}">${item.status}</span>
-                </div>
+                <div class="item-meta">Responsável: <strong>${item.owner || 'Por definir'}</strong></div>
               </div>
             </div>
             <div class="item-actions">
@@ -535,9 +647,8 @@
   }
 
   function renderPessoas() {
-    const names = Object.keys(state.pessoas);
-    if (!names.includes(selectedPerson)) selectedPerson = names[0] || '';
-    const items = state.pessoas[selectedPerson] || [];
+    if (!state.pessoas.includes(selectedPerson)) selectedPerson = state.pessoas[0] || '';
+    const dishesOfPerson = state.ceia.filter(d => (d.owner || '').toLowerCase() === selectedPerson.toLowerCase());
 
     return `
       <div class="card">
@@ -547,7 +658,7 @@
           <button class="btn" onclick="addPerson()">+ Adicionar Pessoa</button>
         </div>
         <div class="person-pills">
-          ${names.map(n => `<button class="pill ${n === selectedPerson ? 'active' : ''}" onclick="selectedPerson='${n.replace(/'/g, "\\'")}'; render();">${n}</button>`).join('')}
+          ${state.pessoas.map(n => `<button class="pill ${n === selectedPerson ? 'active' : ''}" onclick="selectedPerson='${n.replace(/'/g, "\\'")}'; render();">${n}</button>`).join('')}
         </div>
         ${selectedPerson ? `
           <div class="form-row">
@@ -557,21 +668,24 @@
             </select>
             <button class="btn" onclick="addPersonItem()">+ Guardar na Lista</button>
           </div>
-          ${items.length === 0 ? `<p style="font-weight:700; color:#555;">Ainda sem itens na lista de ${selectedPerson}.</p>` : items.map(item => `
-            <div class="list-item ${item.done ? 'done' : ''}">
-              <div class="item-left">
-                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="togglePersonDone(${item.id})">
-                <div>
-                  <div class="item-title">${item.title}</div>
-                  <div class="item-meta">
-                    <span class="badge cat">${item.category || 'Ceia'}</span>
-                    ${selectedPerson}
+          ${dishesOfPerson.length === 0
+            ? `<p style="font-weight:700; color:#555;">Ainda sem pratos na lista de ${selectedPerson}.</p>`
+            : dishesOfPerson.map(item => `
+              <div class="list-item ${item.done ? 'done' : ''}">
+                <div class="item-left">
+                  <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('ceia', ${item.id})">
+                  <div>
+                    <div class="item-title">${item.title}</div>
+                    <div class="item-meta">
+                      <span class="badge cat">${item.category}</span>
+                      ${selectedPerson} • já está na Ceia e no Mercado
+                    </div>
                   </div>
                 </div>
+                <button class="btn red small" onclick="deleteItem('ceia', ${item.id})">🗑️</button>
               </div>
-              <button class="btn red small" onclick="deletePersonItem(${item.id})">🗑️</button>
-            </div>
-          `).join('')}
+            `).join('')
+          }
         ` : ''}
       </div>
     `;
@@ -609,14 +723,93 @@
     `;
   }
 
+  function buildGroupedMarketText() {
+    const groups = {};
+    state.ceia.forEach(d => {
+      const owner = (d.owner || 'Por definir').trim();
+      const pending = (d.ingredients || []).filter(i => !i.done);
+      if (!pending.length) return;
+      if (!groups[owner]) groups[owner] = [];
+      pending.forEach(i => groups[owner].push(`${i.text} (p/ ${d.title})`));
+    });
+    state.mercado.filter(m => !m.done).forEach(m => {
+      const owner = (m.owner || 'Por definir').trim();
+      if (!groups[owner]) groups[owner] = [];
+      groups[owner].push(`${m.title} (geral)`);
+    });
+    return groups;
+  }
+
+  function openFinalMarketList() {
+    const groups = buildGroupedMarketText();
+    const owners = Object.keys(groups);
+    const el = document.getElementById('finalMarketContent');
+    if (owners.length === 0) {
+      el.innerHTML = `<p style="font-weight:800; color:#4f8c08;">🎉 Nenhum ingrediente ou compra pendente! Adiciona ingredientes aos pratos na aba Mercado.</p>`;
+    } else {
+      el.innerHTML = owners.map(owner => `
+        <div class="final-list-box">
+          <h4>👤 ${owner}</h4>
+          <ul>
+            ${groups[owner].map(line => `<li>${line}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+    document.getElementById('finalMarketModal').classList.add('open');
+  }
+
+  function copyFinalList() {
+    const groups = buildGroupedMarketText();
+    const owners = Object.keys(groups);
+    if (!owners.length) return;
+    let text = '🎄 *LISTA FINAL DE MERCADO - NATAL*\n\n';
+    owners.forEach(o => {
+      text += `*${o}:*\n`;
+      groups[o].forEach(line => { text += `- ${line}\n`; });
+      text += '\n';
+    });
+    navigator.clipboard.writeText(text).then(() => {
+      alert('Lista copiada! Agora é só colar no WhatsApp.');
+    });
+  }
+
   function addCeiaItem() {
     const title = document.getElementById('newTitle').value.trim();
     const category = document.getElementById('newCategory').value;
     const owner = document.getElementById('newOwner').value.trim() || 'Por definir';
     if (!title) return;
     snapshot();
-    state.ceia.push({ id: Date.now(), title, category, owner, status: 'Por preparar', done: false });
-    saveState(`Adicionado "${title}" (${category}) à Ceia.`);
+    if (owner !== 'Por definir' && !state.pessoas.includes(owner)) state.pessoas.push(owner);
+    state.ceia.push({ id: Date.now(), title, category, owner, status: 'Por preparar', done: false, ingredients: [] });
+    saveState(`Adicionado "${title}" (${category}) — já está na Ceia e no Mercado!`);
+  }
+
+  function addIngredient(dishId) {
+    const input = document.getElementById(`ingInput_${dishId}`);
+    const text = input.value.trim();
+    if (!text) return;
+    snapshot();
+    const dish = state.ceia.find(d => d.id === dishId);
+    if (!dish.ingredients) dish.ingredients = [];
+    dish.ingredients.push({ id: Date.now(), text, done: false });
+    saveState(`Ingrediente "${text}" adicionado para "${dish.title}".`);
+  }
+
+  function toggleIngredient(dishId, ingId) {
+    snapshot();
+    const dish = state.ceia.find(d => d.id === dishId);
+    const ing = dish.ingredients.find(i => i.id === ingId);
+    ing.done = !ing.done;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    render();
+  }
+
+  function deleteIngredient(dishId, ingId) {
+    snapshot();
+    const dish = state.ceia.find(d => d.id === dishId);
+    dish.ingredients = dish.ingredients.filter(i => i.id !== ingId);
+    saveState(`Ingrediente removido de "${dish.title}".`);
   }
 
   function addMercadoItem() {
@@ -669,9 +862,7 @@
     if (tab === 'ceia') {
       catEl.innerHTML = CEIA_CATEGORIES.map(c => `<option ${c === item.category ? 'selected' : ''}>${c}</option>`).join('');
     }
-    if (tab === 'lembretes') {
-      dateEl.value = item.date || '2026-12-24';
-    }
+    if (tab === 'lembretes') dateEl.value = item.date || '2026-12-24';
 
     const opts = tab === 'mercado'
       ? ['Por comprar', 'Comprado']
@@ -697,9 +888,9 @@
 
   function addPerson() {
     const name = document.getElementById('newPersonName').value.trim();
-    if (!name || state.pessoas[name]) return;
+    if (!name || state.pessoas.includes(name)) return;
     snapshot();
-    state.pessoas[name] = [];
+    state.pessoas.push(name);
     selectedPerson = name;
     saveState(`Pessoa "${name}" adicionada às listas.`);
   }
@@ -709,21 +900,16 @@
     const category = document.getElementById('newCategory').value;
     if (!title || !selectedPerson) return;
     snapshot();
-    state.pessoas[selectedPerson].push({ id: Date.now(), title, category, owner: selectedPerson, status: 'Confirmado', done: false });
-    saveState(`"${title}" (${category}) adicionado à lista de ${selectedPerson}.`);
-  }
-
-  function togglePersonDone(id) {
-    snapshot();
-    const item = state.pessoas[selectedPerson].find(i => i.id === id);
-    item.done = !item.done;
-    saveState(`Item "${item.title}" atualizado na lista de ${selectedPerson}.`);
-  }
-
-  function deletePersonItem(id) {
-    snapshot();
-    state.pessoas[selectedPerson] = state.pessoas[selectedPerson].filter(i => i.id !== id);
-    saveState(`Item removido da lista de ${selectedPerson}.`);
+    state.ceia.push({
+      id: Date.now(),
+      title,
+      category,
+      owner: selectedPerson,
+      status: 'Confirmado',
+      done: false,
+      ingredients: []
+    });
+    saveState(`"${title}" (${category}) adicionado para ${selectedPerson} — já aparece na Ceia, Painel e Mercado!`);
   }
 
   render();
